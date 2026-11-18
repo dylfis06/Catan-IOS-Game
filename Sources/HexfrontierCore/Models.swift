@@ -1,0 +1,137 @@
+import Foundation
+
+public enum Resource: Int, Codable, CaseIterable, Sendable {
+    case lumber, brick, wool, grain, ore
+    public var name: String { ["Lumber", "Brick", "Wool", "Grain", "Ore"][rawValue] }
+    public var symbol: String { ["tree.fill", "square.stack.3d.up.fill", "cloud.fill", "leaf.fill", "mountain.2.fill"][rawValue] }
+}
+
+public struct Resources: Codable, Equatable, Hashable, Sendable {
+    private var values: [Int]
+    public init(_ lumber: Int = 0, _ brick: Int = 0, _ wool: Int = 0, _ grain: Int = 0, _ ore: Int = 0) {
+        values = [lumber, brick, wool, grain, ore]
+    }
+    public subscript(_ resource: Resource) -> Int {
+        get { values[resource.rawValue] }
+        set { values[resource.rawValue] = newValue }
+    }
+    public var total: Int { values.reduce(0, +) }
+    public var isValid: Bool { values.count == 5 && values.allSatisfy { $0 >= 0 && $0 <= 19 } }
+    public func contains(_ other: Self) -> Bool { Resource.allCases.allSatisfy { self[$0] >= other[$0] } }
+    public static func + (lhs: Self, rhs: Self) -> Self {
+        var result = lhs; for r in Resource.allCases { result[r] += rhs[r] }; return result
+    }
+    public static func - (lhs: Self, rhs: Self) -> Self {
+        var result = lhs; for r in Resource.allCases { result[r] -= rhs[r] }; return result
+    }
+    public static func one(_ r: Resource, _ count: Int = 1) -> Self { var value = Self(); value[r] = count; return value }
+    public static let road = Self(1, 1)
+    public static let settlement = Self(1, 1, 1, 1)
+    public static let city = Self(0, 0, 0, 2, 3)
+    public static let development = Self(0, 0, 1, 1, 1)
+    public var description: String { Resource.allCases.filter { self[$0] > 0 }.map { "\(self[$0]) \($0.name)" }.joined(separator: ", ") }
+}
+
+/// SplitMix64, including rejection sampling so bounded random draws have no modulo bias.
+public struct SeededRandom: RandomNumberGenerator, Codable, Equatable, Sendable {
+    public var state: UInt64
+    public init(seed: UInt64) { state = seed }
+    public mutating func next() -> UInt64 {
+        state &+= 0x9e3779b97f4a7c15
+        var z = state
+        z = (z ^ (z >> 30)) &* 0xbf58476d1ce4e5b9
+        z = (z ^ (z >> 27)) &* 0x94d049bb133111eb
+        return z ^ (z >> 31)
+    }
+    public mutating func index(_ upper: Int) -> Int {
+        precondition(upper > 0)
+        let bound = UInt64(upper), threshold = (0 &- bound) % bound
+        var value = next()
+        while value < threshold { value = next() }
+        return Int(value % bound)
+    }
+    public mutating func shuffle<T>(_ values: inout [T]) {
+        guard values.count > 1 else { return }
+        for i in stride(from: values.count - 1, through: 1, by: -1) { values.swapAt(i, index(i + 1)) }
+    }
+}
+
+public enum Difficulty: String, Codable, CaseIterable, Sendable { case easy, medium, hard }
+public enum DevelopmentCard: String, Codable, CaseIterable, Sendable {
+    case knight, victoryPoint, roadBuilding, monopoly, plenty
+    public var name: String {
+        switch self { case .knight: return "Knight"; case .victoryPoint: return "Victory Point"
+        case .roadBuilding: return "Road Building"; case .monopoly: return "Monopoly"; case .plenty: return "Year of Plenty" }
+    }
+}
+public struct HeldCard: Codable, Equatable, Sendable {
+    public var kind: DevelopmentCard
+    public var boughtOnTurn: Int
+    public init(_ kind: DevelopmentCard, turn: Int) { self.kind = kind; boughtOnTurn = turn }
+}
+public struct Player: Codable, Equatable, Sendable {
+    public var name: String
+    public var difficulty: Difficulty?
+    public var resources = Resources()
+    public var cards: [HeldCard] = []
+    public var knights = 0
+    public init(name: String, difficulty: Difficulty? = nil) { self.name = name; self.difficulty = difficulty }
+}
+public struct Building: Codable, Equatable, Sendable {
+    public var owner: Int
+    public var city: Bool
+    public init(owner: Int, city: Bool = false) { self.owner = owner; self.city = city }
+}
+public enum Phase: String, Codable, Sendable {
+    case setupSettlement, setupRoad, preRoll, discard, robber, steal, actions, freeRoads, monopoly, plenty, trade, gameOver
+    public var label: String {
+        switch self {
+        case .setupSettlement: return "Choose a starting settlement"
+        case .setupRoad: return "Connect your starting road"
+        case .preRoll: return "Roll the dice"
+        case .discard: return "Return half your hand"
+        case .robber: return "Move the robber"
+        case .steal: return "Choose an opponent"
+        case .actions: return "Trade, build, and explore"
+        case .freeRoads: return "Build free roads"
+        case .monopoly: return "Choose a resource to collect"
+        case .plenty: return "Choose resources from the bank"
+        case .trade: return "Trade offer awaiting a response"
+        case .gameOver: return "The frontier has a new champion"
+        }
+    }
+}
+public struct TradeOffer: Codable, Equatable, Sendable {
+    public var proposer: Int
+    public var responder: Int
+    public var give: Resources
+    public var take: Resources
+    public var counters: Int = 0
+    public init(proposer: Int, responder: Int, give: Resources, take: Resources, counters: Int = 0) {
+        self.proposer = proposer; self.responder = responder; self.give = give; self.take = take; self.counters = counters
+    }
+}
+public enum GameAction: Equatable, Sendable {
+    case settlement(Int), road(Int), city(Int), roll, endTurn, buyCard
+    case discard(Resources), moveRobber(Int), steal(Int)
+    case play(DevelopmentCard), monopoly(Resource), plenty(Resources), finishRoads
+    case bank(give: Resource, take: Resource)
+    case offer(to: Int, give: Resources, take: Resources), respond(accept: Bool)
+    case counter(give: Resources, take: Resources)
+}
+public struct GameEvent: Codable, Equatable, Sendable {
+    public enum Kind: String, Codable, Sendable { case setup, dice, production, build, robber, theft, discard, card, trade, award, turn, victory }
+    public var kind: Kind
+    public var player: Int
+    public var message: String
+    public var location: Int?
+    public var otherPlayer: Int?
+    public init(_ kind: Kind, _ player: Int, _ message: String, location: Int? = nil, otherPlayer: Int? = nil) {
+        self.kind = kind; self.player = player; self.message = message; self.location = location; self.otherPlayer = otherPlayer
+    }
+}
+public struct RuleError: Error, LocalizedError, Equatable {
+    public var message: String
+    public init(_ message: String) { self.message = message }
+    public var errorDescription: String? { message }
+}

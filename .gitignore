@@ -1,0 +1,14 @@
+.build/
+.swiftpm/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+TestResults/
+simulation-results.json
+.DS_Store
+.validation-tools/
+failure-*.json
+benchmark-results.json
+determinism-results.json
+*.log
+simulators.json
