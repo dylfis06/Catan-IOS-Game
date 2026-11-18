@@ -25,7 +25,17 @@ enum Placement: String, CaseIterable { case settlement, road, city, robber }
     }
     required init?(coder: NSCoder) { fatalError("Use init(size:)") }
     override func didChangeSize(_ oldSize: CGSize) { resetCamera() }
-    func resetCamera() { boardCamera.position = .zero; boardCamera.setScale(max(620 / max(size.width, 1), 590 / max(size.height, 1))) }
+    private var topInset: CGFloat = 64
+    private var bottomInset: CGFloat = 150
+    func setOverlayInsets(top: CGFloat, bottom: CGFloat) {
+        guard abs(topInset - top) > 1 || abs(bottomInset - bottom) > 1 else { return }
+        topInset = top; bottomInset = bottom; resetCamera()
+    }
+    func resetCamera() {
+        let scale = max(620 / max(size.width, 1), 590 / max(size.height - topInset - bottomInset, 100))
+        boardCamera.setScale(scale)
+        boardCamera.position = CGPoint(x: 0, y: (topInset - bottomInset) * scale / 2)
+    }
     func point(_ vertex: Vertex) -> CGPoint { CGPoint(x: CGFloat(vertex.x) * sqrt(3) / 2 * unit, y: CGFloat(vertex.y) / 2 * unit) }
     func center(_ tile: HexTile) -> CGPoint { CGPoint(x: CGFloat(2 * tile.coordinate.q + tile.coordinate.r) * sqrt(3) / 2 * unit, y: CGFloat(3 * tile.coordinate.r) / 2 * unit) }
     func update(state: GameState, placement: Placement?, preferences: Preferences, reduceMotion: Bool, events: [GameEvent] = []) {

@@ -1,5 +1,16 @@
 # Actual validation report
 
+## November 18, 2026: trading and board layout
+
+User-reported baseline: installed on a physical iPhone; all 12 Phase 1 checks passed, including setup, board rendering, initial settlements/roads, AI placement, and save/resume. This validates the previous build, not the changes in this section.
+
+Windows validation: all **43 core XCTest tests passed** (all 33 existing tests plus 10 broadcast-trading tests). Coverage includes multiple acceptances without movement, exactly one final exchange, duplicate/unauthorized/early commands, counteroffers without altering other recipients' terms, insufficient resources at response and completion, AI refusal of unaffordable acceptance, save/resume during collection/selection, legacy save decoding, and malformed saved proposals. A fresh **100-game simulation** (seeds 22001–22100) completed with **zero stalls/failures and zero illegal actions**. All **21 Python CI helper tests passed**. All 74,838 structural/Swift grammar assertions across 21 Swift files passed; these do not type-check SwiftUI or SpriteKit.
+
+Added simulator tests for grey/disabled acceptance and missing resources, choosing one response and resuming, All as the default, and board dimensions after menus close in both orientations. They attach screenshots to the existing `.xcresult` artifact. Test fixtures are Debug-only, use a separate save directory, and do not alter real matches.
+
+**The revised iOS application has not been built or simulator-tested in this Windows environment.** Existing CI and unsigned IPA workflows remain enabled and unchanged. Fresh macOS CI build/UI results and physical-device visual acceptance remain required. Screenshots are captured by the simulator tests when executed; no new app screenshots have been fabricated locally.
+
+
 ## Follow-up: unsigned physical-iPhone IPA
 
 The user now reports successful GitHub Actions simulator builds and simulator UI tests following the architecture fix below. These remote results were not independently inspected in this workspace.

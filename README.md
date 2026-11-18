@@ -2,7 +2,7 @@
 
 A native, offline iOS/iPadOS settlement strategy game, with a platform-independent Swift rules engine. Original SwiftUI presentation and procedural SpriteKit artwork; no web view, server, account, or third-party runtime dependency.
 
-**Development build, not a verified release candidate.** The Windows Swift core has passed 33 XCTest tests and a 1,000-game simulation batch with no stalls or illegal actions. The user reports that GitHub Actions now successfully builds the unsigned simulator app and passes simulator UI tests. The new physical-device IPA workflow still requires its first successful remote run. See [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) and [TEST_REPORT.md](TEST_REPORT.md) for validation and remaining work. The checked-in Xcode project opens without reconstruction on a Mac.
+**Development build, not a verified release candidate.** The Windows Swift core has passed 33 XCTest tests and a 1,000-game simulation batch with no stalls or illegal actions. The user reports that GitHub Actions now successfully builds the unsigned simulator app and passes simulator UI tests. The user has since installed the IPA on a physical iPhone and reports all 12 Phase 1 checks passed, including setup, rendering, AI placement, and save/resume. The subsequent trading/layout changes require a fresh CI build and device review. See [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) and [TEST_REPORT.md](TEST_REPORT.md) for validation and remaining work. The checked-in Xcode project opens without reconstruction on a Mac.
 
 ## Windows development
 
@@ -58,7 +58,7 @@ The user reports a successful simulator UI test rerun after the architecture fix
 
 ## Install on iPhone from Windows
 
-See [Windows iPhone installation](WINDOWS_IPHONE_INSTALL.md) for the separate **Unsigned iPhone IPA** Actions workflow, artifact download, and Sideloadly installation with a free Apple Account. No Mac or paid membership is needed locally. The app uses the stable identifier `io.github.whotookdielon.hexfrontier`, configured in `Config/AppIdentity.json`. The physical-device build and installation remain unverified until actually run.
+See [Windows iPhone installation](WINDOWS_IPHONE_INSTALL.md) for the separate **Unsigned iPhone IPA** Actions workflow, artifact download, and Sideloadly installation with a free Apple Account. No Mac or paid membership is needed locally. The app uses the stable identifier `io.github.whotookdielon.hexfrontier`, configured in `Config/AppIdentity.json`. The prior version was installed and Phase 1 tested on iPhone by the user. New changes still require fresh CI/device validation.
 
 ## Open, build, and install on a Mac
 
@@ -78,6 +78,14 @@ xcodebuild -project Hexfrontier.xcodeproj -scheme Hexfrontier \
 ```
 
 `python Scripts/generate_project.py` deterministically regenerates the project, shared scheme and app icon after adding source files. It is optional for opening the delivered project. No XcodeGen or CocoaPods installation is required.
+
+## Trading and board layout update
+
+The board fills the gameplay surface, with compact player chips above and a hand/action dock below. Landscape places the hand beside contextual actions. Settings, cards, trading, player details, journal, and complex decisions use dismissible sheets; the board keeps its size. Reset camera fits the island between measured overlays. Pan, pinch, tap, and accessible Locations remain available. Player chips scroll horizontally rather than wrapping or compressing names into unreadable text.
+
+Trading defaults to **All**. Every rival responds in seat order, with no resource movement. Review Accepted, Declined, and Countered replies, then choose exactly one trade or close all replies. Final execution revalidates both hands and invalidates all other responses. Individual trades and two-step individual counter-negotiation remain supported. Unaffordable acceptance is grey/disabled and lists missing resources; the engine independently rejects it. Pending proposals and responses survive save/resume, including older saves without a broadcast field.
+
+See [Phase 2 validation](PHASE_2_VALIDATION.md) for device checks and the CI screenshot locations.
 
 ## Controls
 

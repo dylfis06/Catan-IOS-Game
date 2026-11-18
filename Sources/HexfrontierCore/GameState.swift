@@ -24,6 +24,7 @@ public struct GameState: Codable, Equatable, Sendable {
     public var longestRoad: Int?
     public var largestArmy: Int?
     public var winner: Int?
+    public var broadcastTrade: BroadcastTrade?
     public var trade: TradeOffer?
     public var offersThisTurn = 0
     public var history: [GameEvent] = []
@@ -118,9 +119,14 @@ public struct GameState: Codable, Equatable, Sendable {
                 }
             }; return result
         case .trade:
+            if let broadcastTrade, broadcastTrade.complete {
+                return [.cancelTrade] + broadcastTrade.responses.filter {
+                    $0.reply != .declined && canAfford($0.offer)
+                }.map { .chooseTrade(player: $0.player) }
+            }
             guard let trade else { return [] }
             var actions: [GameAction] = [.respond(accept: false)]
-            if players[trade.proposer].resources.contains(trade.give) && hand.contains(trade.take) { actions.append(.respond(accept: true)) }
+            if canAfford(trade) { actions.append(.respond(accept: true)) }
             return actions
         case .actions:
             var actions: [GameAction] = [.endTurn]
@@ -136,6 +142,12 @@ public struct GameState: Codable, Equatable, Sendable {
             return actions + playableCards(player).map(GameAction.play)
         case .discard, .gameOver: return []
         }
+    }
+    public func canAfford(_ offer: TradeOffer) -> Bool {
+        players.indices.contains(offer.proposer) && players.indices.contains(offer.responder)
+            && offer.give.isValid && offer.take.isValid
+            && players[offer.proposer].resources.contains(offer.give)
+            && players[offer.responder].resources.contains(offer.take)
     }
     public func validate(includeBoard: Bool = true) throws {
         guard (3...4).contains(players.count), players.indices.contains(active), board.hexes.count == 19,
@@ -155,12 +167,35 @@ public struct GameState: Codable, Equatable, Sendable {
         if phase == .discard && discards.isEmpty { throw RuleError("Missing discard decisions.") }
         if phase == .steal && victims().isEmpty { throw RuleError("No eligible theft victim.") }
         if (phase == .gameOver) != (winner != nil) { throw RuleError("Inconsistent game outcome.") }
-        if phase == .trade {
+        if phase == .trade && !(broadcastTrade?.complete ?? false) {
             guard let trade, players.indices.contains(trade.proposer), players.indices.contains(trade.responder),
                   trade.proposer != trade.responder, trade.proposer == active || trade.responder == active,
                   trade.give.isValid, trade.take.isValid, trade.give.total > 0, trade.take.total > 0,
                   (0...2).contains(trade.counters) else { throw RuleError("Invalid saved trade.") }
         } else if trade != nil { throw RuleError("Trade exists outside its response phase.") }
+        if let group = broadcastTrade {
+            let recipients = players.indices.filter { $0 != active }
+            guard phase == .trade, group.proposer == active, group.recipients == recipients,
+                  group.responses.count <= recipients.count,
+                  group.responses.map(\.player) == Array(recipients.prefix(group.responses.count)),
+                  group.give.isValid, group.take.isValid, group.give.total > 0, group.take.total > 0,
+                  Resource.allCases.allSatisfy({ group.give[$0] == 0 || group.take[$0] == 0 })
+            else { throw RuleError("Invalid broadcast trade.") }
+            for response in group.responses {
+                let offer = response.offer
+                let original = TradeOffer(proposer: active, responder: response.player, give: group.give, take: group.take)
+                guard (response.reply == .countered
+                       ? offer.proposer == response.player && offer.responder == active && offer.counters == 1
+                       : offer == original),
+                      offer.give.isValid, offer.take.isValid, offer.give.total > 0, offer.take.total > 0,
+                      Resource.allCases.allSatisfy({ offer.give[$0] == 0 || offer.take[$0] == 0 })
+                else { throw RuleError("Invalid broadcast response.") }
+            }
+            if !group.complete {
+                guard trade == TradeOffer(proposer: active, responder: recipients[group.responses.count], give: group.give, take: group.take)
+                else { throw RuleError("Invalid broadcast recipient.") }
+            }
+        }
         guard history.allSatisfy({ players.indices.contains($0.player) && ($0.otherPlayer.map { players.indices.contains($0) } ?? true) }) else { throw RuleError("Invalid journal player.") }
         for r in Resource.allCases where bank[r] + players.reduce(0, { $0 + $1.resources[r] }) != 19 { throw RuleError("Resource conservation failed: \(r.name).") }
         guard deck.count + playedCards.count + players.reduce(0, { $0 + $1.cards.count }) == 25 else { throw RuleError("Development deck conservation failed.") }

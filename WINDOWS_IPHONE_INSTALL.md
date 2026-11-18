@@ -1,6 +1,6 @@
 # Install Hexfrontier from Windows
 
-The new physical-device workflow has not yet been verified by a GitHub Actions run. Local packaging tests use synthetic binaries; they do not establish that Xcode builds the app or that an iPhone runs it.
+The user reports successful installation and all 12 Phase 1 tests on a physical iPhone for the previous build. The subsequent trading/layout revision still needs a new successful GitHub Actions build and device validation. Local packaging tests alone do not establish that Xcode builds the app or that an iPhone runs it.
 
 ## Build and download
 

@@ -57,13 +57,16 @@ public enum AIPlayer {
             }
             return .discard(discard)
         case .trade:
+            if o.legal.contains(.cancelTrade) {
+                return o.legal.first { if case .chooseTrade = $0 { return true }; return false } ?? .cancelTrade
+            }
             guard let offer = o.trade, o.hand.contains(offer.take) else { return .respond(accept: false) }
             let gain = Resource.allCases.reduce(0.0) { $0 + Double(offer.give[$1]) * value($1) }
             let loss = Resource.allCases.reduce(0.0) { $0 + Double(offer.take[$1]) * value($1) }
             let danger = o.scores[offer.proposer] >= 8 && difficulty != .easy
             let after = o.hand - offer.take + offer.give
             let enablesBuild = !o.hand.contains(target) && after.contains(target)
-            if (!danger || o.ownScore >= 9 && enablesBuild) && gain >= loss * (difficulty == .easy ? 0.8 : 1.04) {
+            if o.legal.contains(.respond(accept: true)) && (!danger || o.ownScore >= 9 && enablesBuild) && gain >= loss * (difficulty == .easy ? 0.8 : 1.04) {
                 return .respond(accept: true)
             }
             if offer.counters < 2 && !danger {

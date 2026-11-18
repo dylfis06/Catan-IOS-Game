@@ -10,7 +10,8 @@ This is an implementation milestone, not a completed production release. A check
 - [x] Models, resource costs/supply, seeded RNG, explicit phases and transactional commands
 - [x] Foundation XCTest source and structural validation script
 - [x] User reports successful macOS CI simulator build and UI tests
-- [ ] Verify the new unsigned physical-iPhone build and actual device installation
+- [x] User reports successful physical-iPhone installation and all 12 Phase 1 tests
+- [ ] Validate the subsequent trading/layout revision in macOS CI and on iPhone
 
 ## Phase 2 — Complete gameplay
 

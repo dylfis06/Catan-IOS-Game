@@ -38,15 +38,47 @@ struct Statistics: Codable {
     var humanDecision: Bool { state.map { $0.players[$0.decisionPlayer].difficulty == nil && $0.winner == nil } ?? false }
     var saveURL: URL { directory.appendingPathComponent("match-v1.json") }
     init() {
-        directory = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("Hexfrontier", isDirectory: true)
+        let testing = ProcessInfo.processInfo.arguments.contains("-ui-testing")
+        directory = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent(testing ? "Hexfrontier-UITests" : "Hexfrontier", isDirectory: true)
         preferences = UserDefaults.standard.data(forKey: "preferences").flatMap { try? JSONDecoder().decode(Preferences.self, from: $0) } ?? Preferences()
         statistics = UserDefaults.standard.data(forKey: "statistics").flatMap { try? JSONDecoder().decode(Statistics.self, from: $0) } ?? Statistics()
         do {
             UserDefaults.standard.set(matchID, forKey: "activeMatchID")
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            #if DEBUG
+            if testing {
+                try? FileManager.default.removeItem(at: saveURL)
+                try installUITestScenario()
+            }
+            #endif
             if FileManager.default.fileExists(atPath: saveURL.path) { engine = GameEngine(state: try SaveData.read(from: saveURL).state) }
         } catch { self.error = "Your saved match could not be loaded. It has been left intact. \(error.localizedDescription)" }
     }
+    #if DEBUG
+    private func installUITestScenario() throws {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard arguments.contains("-trade-unaffordable") || arguments.contains("-trade-all-ready") || arguments.contains("-game-actions") else { return }
+        var state = try GameState(players: [Player(name: "You"), Player(name: "Rowan", difficulty: .medium), Player(name: "Mira", difficulty: .medium)], seed: 42)
+        state.active = 0; state.phase = .actions; state.turn = 1
+        state.players[0].resources = Resources(2, 0)
+        state.players[1].resources = Resources(0, 2)
+        state.players[2].resources = Resources(0, 2)
+        state.bank = state.bank - Resources(2, 4)
+        var fixture = GameEngine(state: state)
+        if arguments.contains("-trade-unaffordable") {
+            // The active bot requests three lumber from a human who owns two.
+            state.active = 1
+            fixture = GameEngine(state: state)
+            try fixture.apply(.offer(to: 0, give: .one(.brick), take: .one(.lumber, 3)), by: 1)
+        } else if arguments.contains("-trade-all-ready") {
+            try fixture.apply(.offerAll(give: .one(.lumber), take: .one(.brick)), by: 0)
+            try fixture.apply(.respond(accept: true), by: 1)
+            try fixture.apply(.respond(accept: true), by: 2)
+        }
+        try SaveData(state: fixture.state).write(to: saveURL)
+        inGame = true
+    }
+    #endif
     func start(difficulties: [Difficulty], seed: UInt64, mode: BoardMode) {
         aiTask?.cancel(); aiTask = nil; busy = false; session = UUID()
         do {

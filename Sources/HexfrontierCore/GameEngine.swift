@@ -127,21 +127,44 @@ public struct GameEngine: Sendable {
             state.trade = TradeOffer(proposer: p, responder: other, give: give, take: take)
             state.offersThisTurn += 1; state.phase = .trade
             events.append(GameEvent(.trade, p, "Offered \(give.description) for \(take.description) to \(state.players[other].name)"))
+        case .offerAll(let give, let take):
+            try require(phase == .actions && state.offersThisTurn < 8)
+            let recipients = state.players.indices.filter { $0 != p }
+            let offer = TradeOffer(proposer: p, responder: recipients[0], give: give, take: take)
+            try validateTrade(offer, requireReceiver: false)
+            state.broadcastTrade = BroadcastTrade(proposer: p, give: give, take: take, recipients: recipients)
+            state.trade = offer; state.phase = .trade; state.offersThisTurn += 1
+            events.append(GameEvent(.trade, p, "Offered \(give.description) for \(take.description) to all rivals"))
+        case .chooseTrade(let player):
+            try require(phase == .trade)
+            guard let group = state.broadcastTrade, group.complete,
+                  let response = group.responses.first(where: { $0.player == player && $0.reply != .declined })
+            else { throw RuleError("No accepted offer or counteroffer is available from that rival.") }
+            try exchange(response.offer)
+            state.broadcastTrade = nil; state.trade = nil; state.phase = .actions
+            events.append(GameEvent(.trade, p, "Accepted the trade", otherPlayer: player))
+        case .cancelTrade:
+            try require(phase == .trade && state.broadcastTrade?.complete == true)
+            state.broadcastTrade = nil; state.trade = nil; state.phase = .actions
+            events.append(GameEvent(.trade, p, "Closed all trade responses without exchanging resources"))
         case .respond(let accept):
             try require(phase == .trade)
             guard let offer = state.trade else { throw RuleError("No trade is pending.") }
-            if accept {
-                try validateTrade(offer, requireReceiver: true)
-                state.players[offer.proposer].resources = state.players[offer.proposer].resources - offer.give + offer.take
-                state.players[offer.responder].resources = state.players[offer.responder].resources - offer.take + offer.give
+            if state.broadcastTrade != nil {
+                if accept { try validateTrade(offer, requireReceiver: true) }
+                recordResponse(player: p, reply: accept ? .accepted : .declined, offer: offer)
+            } else {
+                if accept { try exchange(offer) }
+                state.trade = nil; state.phase = .actions
             }
-            state.trade = nil; state.phase = .actions
-            events.append(GameEvent(.trade, p, accept ? "Accepted the trade" : "Declined the trade", otherPlayer: offer.proposer))
+            events.append(GameEvent(.trade, p, accept ? (state.broadcastTrade != nil ? "Accepted proposal; awaiting selection" : "Accepted the trade") : "Declined the trade", otherPlayer: offer.proposer))
         case .counter(let give, let take):
             try require(phase == .trade)
             guard let old = state.trade, old.counters < 2 else { throw RuleError("No further counteroffers are allowed.") }
             let offer = TradeOffer(proposer: p, responder: old.proposer, give: give, take: take, counters: old.counters + 1)
-            try validateTrade(offer, requireReceiver: false); state.trade = offer
+            try validateTrade(offer, requireReceiver: false)
+            if state.broadcastTrade != nil { recordResponse(player: p, reply: .countered, offer: offer) }
+            else { state.trade = offer }
             events.append(GameEvent(.trade, p, "Counteroffered \(give.description) for \(take.description)"))
         case .endTurn:
             try require(phase == .actions)
@@ -161,6 +184,18 @@ public struct GameEngine: Sendable {
         }
         state.revision += 1; state.history += events
         return events
+    }
+    private mutating func exchange(_ offer: TradeOffer) throws {
+        try validateTrade(offer, requireReceiver: true)
+        state.players[offer.proposer].resources = state.players[offer.proposer].resources - offer.give + offer.take
+        state.players[offer.responder].resources = state.players[offer.responder].resources - offer.take + offer.give
+    }
+    private mutating func recordResponse(player: Int, reply: BroadcastTrade.Reply, offer: TradeOffer) {
+        guard var group = state.broadcastTrade else { return }
+        group.responses.append(.init(player: player, reply: reply, offer: offer))
+        state.broadcastTrade = group
+        state.trade = group.complete ? nil : TradeOffer(proposer: group.proposer,
+            responder: group.recipients[group.responses.count], give: group.give, take: group.take)
     }
     private mutating func recalculateRoad() { state.longestRoad = award(state.players.indices.map { state.longestTrail($0) }, minimum: 5, holder: state.longestRoad) }
     private func award(_ values: [Int], minimum: Int, holder: Int?) -> Int? {

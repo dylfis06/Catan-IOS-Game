@@ -14,13 +14,27 @@ enum Theme {
     static let resources: [Color] = [.init(red: 0.26, green: 0.54, blue: 0.37), .init(red: 0.77, green: 0.39, blue: 0.25), .init(red: 0.57, green: 0.72, blue: 0.38), .init(red: 0.89, green: 0.69, blue: 0.27), .init(red: 0.52, green: 0.59, blue: 0.68)]
 }
 struct FrontierButton: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
     var primary = false
     func makeBody(configuration: Configuration) -> some View {
         configuration.label.font(.system(.subheadline, design: .rounded, weight: .semibold))
             .padding(.horizontal, 16).frame(minHeight: 44)
-            .foregroundStyle(primary ? Theme.ocean : Theme.parchment)
-            .background(primary ? Theme.gold : Theme.panel, in: RoundedRectangle(cornerRadius: 12))
+            .foregroundStyle(isEnabled ? (primary ? Theme.ocean : Theme.parchment) : Color.gray)
+            .background(isEnabled ? (primary ? Theme.gold : Theme.panel) : Color.gray.opacity(0.18), in: RoundedRectangle(cornerRadius: 12))
             .overlay(RoundedRectangle(cornerRadius: 12).stroke(Theme.gold.opacity(primary ? 0 : 0.22)))
+            .opacity(configuration.isPressed ? 0.7 : 1)
+    }
+}
+struct CompactGameButton: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+    var primary = false
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.font(.system(.subheadline, design: .rounded, weight: .semibold))
+            .lineLimit(1).truncationMode(.tail)
+            .padding(.horizontal, 10).frame(minWidth: 44, minHeight: 44)
+            .foregroundStyle(isEnabled ? (primary ? Theme.ocean : Theme.parchment) : Color.gray)
+            .background(isEnabled ? (primary ? Theme.gold : Theme.panel.opacity(0.96)) : Color.gray.opacity(0.18), in: RoundedRectangle(cornerRadius: 12))
+            .overlay(RoundedRectangle(cornerRadius: 12).stroke(Theme.gold.opacity(isEnabled ? 0.2 : 0)))
             .opacity(configuration.isPressed ? 0.7 : 1)
     }
 }
@@ -32,16 +46,25 @@ extension View {
 }
 struct ResourceStrip: View {
     let hand: Resources
+    var compact = false
     var body: some View {
         HStack(spacing: 6) {
             ForEach(Resource.allCases, id: \.self) { r in
-                VStack(spacing: 3) {
+                if compact {
+                    HStack(spacing: 4) {
+                        Image(systemName: r.symbol).foregroundStyle(Theme.resources[r.rawValue])
+                        Text("\(hand[r])").monospacedDigit().bold()
+                    }.font(.subheadline).lineLimit(1).frame(maxWidth: .infinity, minHeight: 32)
+                        .background(Theme.panel, in: RoundedRectangle(cornerRadius: 12))
+                        .accessibilityElement(children: .ignore).accessibilityLabel("\(hand[r]) \(r.name)")
+                } else { VStack(spacing: 3) {
                     Image(systemName: r.symbol).font(.title3).foregroundStyle(Theme.resources[r.rawValue])
                     Text("\(hand[r])").font(.system(.title3, design: .rounded, weight: .bold)).contentTransition(.numericText())
                     Text(r.name).font(.caption2)
                 }.frame(maxWidth: .infinity).padding(.vertical, 8)
                     .background(Theme.panel, in: RoundedRectangle(cornerRadius: 10))
                     .accessibilityElement(children: .ignore).accessibilityLabel("\(hand[r]) \(r.name)")
+                }
             }
         }
     }

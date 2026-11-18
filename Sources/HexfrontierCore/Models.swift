@@ -18,6 +18,11 @@ public struct Resources: Codable, Equatable, Hashable, Sendable {
     public var total: Int { values.reduce(0, +) }
     public var isValid: Bool { values.count == 5 && values.allSatisfy { $0 >= 0 && $0 <= 19 } }
     public func contains(_ other: Self) -> Bool { Resource.allCases.allSatisfy { self[$0] >= other[$0] } }
+    public func missing(from available: Self) -> Self {
+        var result = Self()
+        for r in Resource.allCases { result[r] = max(0, self[r] - available[r]) }
+        return result
+    }
     public static func + (lhs: Self, rhs: Self) -> Self {
         var result = lhs; for r in Resource.allCases { result[r] += rhs[r] }; return result
     }
@@ -111,12 +116,28 @@ public struct TradeOffer: Codable, Equatable, Sendable {
         self.proposer = proposer; self.responder = responder; self.give = give; self.take = take; self.counters = counters
     }
 }
+/// One proposal, collected in seat order. No exchange occurs until the proposer chooses.
+public struct BroadcastTrade: Codable, Equatable, Sendable {
+    public enum Reply: String, Codable, Sendable { case accepted, declined, countered }
+    public struct Response: Codable, Equatable, Sendable {
+        public var player: Int
+        public var reply: Reply
+        public var offer: TradeOffer
+    }
+    public var proposer: Int
+    public var give: Resources
+    public var take: Resources
+    public var recipients: [Int]
+    public var responses: [Response] = []
+    public var complete: Bool { responses.count == recipients.count }
+}
 public enum GameAction: Equatable, Sendable {
     case settlement(Int), road(Int), city(Int), roll, endTurn, buyCard
     case discard(Resources), moveRobber(Int), steal(Int)
     case play(DevelopmentCard), monopoly(Resource), plenty(Resources), finishRoads
     case bank(give: Resource, take: Resource)
     case offer(to: Int, give: Resources, take: Resources), respond(accept: Bool)
+    case offerAll(give: Resources, take: Resources), chooseTrade(player: Int), cancelTrade
     case counter(give: Resources, take: Resources)
 }
 public struct GameEvent: Codable, Equatable, Sendable {
