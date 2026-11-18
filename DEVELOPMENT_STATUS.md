@@ -9,7 +9,8 @@ This is an implementation milestone, not a completed production release. A check
 - [x] Exact axial/lattice board topology, neighbors, ports, deterministic generation
 - [x] Models, resource costs/supply, seeded RNG, explicit phases and transactional commands
 - [x] Foundation XCTest source and structural validation script
-- [ ] Validate the app through an actual macOS Xcode build
+- [x] User reports successful macOS CI simulator build and UI tests
+- [ ] Verify the new unsigned physical-iPhone build and actual device installation
 
 ## Phase 2 — Complete gameplay
 

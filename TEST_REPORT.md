@@ -1,6 +1,16 @@
 # Actual validation report
 
-## Follow-up: simulator architecture mismatch
+## Follow-up: unsigned physical-iPhone IPA
+
+The user now reports successful GitHub Actions simulator builds and simulator UI tests following the architecture fix below. These remote results were not independently inspected in this workspace.
+
+Added a separate unsigned Release iphoneos/arm64 workflow, Payload packaging validation, stable project-specific app identity, and Windows installation instructions. Existing simulator/Linux CI and game sources are unchanged. Project regeneration changes only the four app/UI-test bundle-identifier settings.
+
+Local validation: all 33 Swift XCTest tests passed again on Windows; 21 Python helper tests passed (10 simulator selection and 11 packaging/identity cases); 64,365 structural/grammar assertions passed across 20 Swift files; workflow YAML/settings/artifact checks and deterministic project generation passed. Packaging tests use synthetic Mach-O fixtures, not a compiled iPhone app. Existing simulation code and CI commands are unchanged; simulation batches were not rerun for this packaging change.
+
+**The physical-device Xcode build, actual IPA installation, and physical-device gameplay remain unverified.** Run the new workflow, then follow WINDOWS_IPHONE_INSTALL.md. No signing secrets or paid membership are configured.
+
+## Historical follow-up: simulator architecture mismatch
 
 The user reports that GitHub Actions on an ARM64 macOS runner with Xcode 16.4 successfully built the unsigned iOS simulator app and passed all 33 core XCTest tests. The UI test build then failed because an arm64 `HexfrontierCore.o` was linked into an x86_64 target. Those remote results are user-reported; the complete downloaded logs were not attached here.
 

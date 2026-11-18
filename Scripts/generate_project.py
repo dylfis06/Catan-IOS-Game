@@ -6,6 +6,7 @@ import struct
 import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
+BUNDLE_ID = json.loads((ROOT / 'Config' / 'AppIdentity.json').read_text())['bundleIdentifier']
 def uid(label):
     return hashlib.sha256(label.encode()).hexdigest()[:24].upper()
 def quote(value):
@@ -57,7 +58,7 @@ def configurations(name, common):
 base = {'SWIFT_VERSION': '5.0', 'IPHONEOS_DEPLOYMENT_TARGET': '17.0', 'CLANG_ENABLE_MODULES': 'YES', 'SDKROOT': 'iphoneos', 'TARGETED_DEVICE_FAMILY': '1,2', 'CODE_SIGN_STYLE': 'Automatic'}
 project_config = configurations('project', base)
 app_config = configurations('app', {
-    'PRODUCT_BUNDLE_IDENTIFIER': 'com.hexfrontier.game', 'PRODUCT_NAME': '$(TARGET_NAME)',
+    'PRODUCT_BUNDLE_IDENTIFIER': BUNDLE_ID, 'PRODUCT_NAME': '$(TARGET_NAME)',
     'GENERATE_INFOPLIST_FILE': 'YES', 'MARKETING_VERSION': '0.1.0', 'CURRENT_PROJECT_VERSION': '1',
     'INFOPLIST_KEY_CFBundleDisplayName': 'Hexfrontier',
     'INFOPLIST_KEY_UILaunchScreen_Generation': 'YES',
@@ -67,7 +68,7 @@ app_config = configurations('app', {
     'ASSETCATALOG_COMPILER_APPICON_NAME': 'AppIcon', 'SUPPORTED_PLATFORMS': 'iphoneos iphonesimulator',
     'SUPPORTS_MACCATALYST': 'NO', 'LD_RUNPATH_SEARCH_PATHS': '$(inherited) @executable_path/Frameworks'
 })
-test_config = configurations('ui', {'PRODUCT_BUNDLE_IDENTIFIER': 'com.hexfrontier.game.uitests', 'PRODUCT_NAME': '$(TARGET_NAME)', 'GENERATE_INFOPLIST_FILE': 'YES', 'TEST_TARGET_NAME': 'Hexfrontier', 'SUPPORTED_PLATFORMS': 'iphoneos iphonesimulator', 'LD_RUNPATH_SEARCH_PATHS': '$(inherited) @executable_path/Frameworks @loader_path/Frameworks'})
+test_config = configurations('ui', {'PRODUCT_BUNDLE_IDENTIFIER': BUNDLE_ID + '.uitests', 'PRODUCT_NAME': '$(TARGET_NAME)', 'GENERATE_INFOPLIST_FILE': 'YES', 'TEST_TARGET_NAME': 'Hexfrontier', 'SUPPORTED_PLATFORMS': 'iphoneos iphonesimulator', 'LD_RUNPATH_SEARCH_PATHS': '$(inherited) @executable_path/Frameworks @loader_path/Frameworks'})
 add('app-target', f'isa = PBXNativeTarget; buildConfigurationList = {app_config}; buildPhases = {arr(app_phases)}; buildRules = (); dependencies = (); name = Hexfrontier; packageProductDependencies = ({core},); productName = Hexfrontier; productReference = {app_product}; productType = "com.apple.product-type.application";')
 add('ui-target', f'isa = PBXNativeTarget; buildConfigurationList = {test_config}; buildPhases = {arr(test_phases)}; buildRules = (); dependencies = ({dependency},); name = HexfrontierUITests; productName = HexfrontierUITests; productReference = {test_product}; productType = "com.apple.product-type.bundle.ui-testing";')
 products = add('products', f'isa = PBXGroup; children = ({app_product}, {test_product},); name = Products; sourceTree = "<group>";')

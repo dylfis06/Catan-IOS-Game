@@ -1,0 +1,82 @@
+name: Unsigned iPhone IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master, main]
+    paths:
+      - 'Hexfrontier/**'
+      - 'Hexfrontier.xcodeproj/**'
+      - 'Sources/HexfrontierCore/**'
+      - 'Package.swift'
+      - 'Package.resolved'
+      - 'Config/AppIdentity.json'
+      - 'Scripts/package_ipa.py'
+      - 'Scripts/generate_project.py'
+      - 'Scripts/tests/**'
+      - '.github/workflows/unsigned-ipa.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: unsigned-ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  iphone-ipa:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Report selected Xcode and SDKs
+        run: |
+          xcode-select -p
+          xcodebuild -version
+          xcodebuild -showsdks
+      - name: Validate packaging helpers
+        run: python3 -m unittest discover -s Scripts/tests -p 'test_*.py' -v
+      - name: Build unsigned Release app for physical iPhone
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project Hexfrontier.xcodeproj \
+            -scheme Hexfrontier \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath DerivedData/UnsignedDevice \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" \
+            CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" \
+            build 2>&1 | tee iphone-build.log
+      - name: Package and validate unsigned IPA
+        run: |
+          set -o pipefail
+          python3 Scripts/package_ipa.py \
+            --app DerivedData/UnsignedDevice/Build/Products/Release-iphoneos/Hexfrontier.app \
+            --output dist/Hexfrontier-Unsigned.ipa 2>&1 | tee ipa-package.log
+          shasum -a 256 dist/Hexfrontier-Unsigned.ipa > dist/Hexfrontier-Unsigned.ipa.sha256
+          echo '## Unsigned iPhone IPA generated' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Download Hexfrontier-Unsigned-IPA, extract the artifact ZIP, then sign/install the .ipa locally with Sideloadly. This does not verify installation or execution on a physical iPhone.' >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Hexfrontier-Unsigned-IPA
+          path: |
+            dist/Hexfrontier-Unsigned.ipa
+            dist/Hexfrontier-Unsigned.ipa.sha256
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Upload device build diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Hexfrontier-Device-Build-Logs
+          path: |
+            iphone-build.log
+            ipa-package.log
+          if-no-files-found: ignore
+          retention-days: 7

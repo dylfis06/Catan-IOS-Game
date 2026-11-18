@@ -2,7 +2,7 @@
 
 A native, offline iOS/iPadOS settlement strategy game, with a platform-independent Swift rules engine. Original SwiftUI presentation and procedural SpriteKit artwork; no web view, server, account, or third-party runtime dependency.
 
-**Development build, not a verified release candidate.** The Windows Swift core has passed 33 XCTest tests and a 1,000-game simulation batch with no stalls or illegal actions. The user also reports a successful unsigned iOS simulator build and 33 passing core tests in GitHub Actions with Xcode 16.4. Simulator UI tests failed with an architecture mismatch; the ARM64 CI fix still requires a successful remote rerun. See [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) and [TEST_REPORT.md](TEST_REPORT.md) for validation and remaining work. The checked-in Xcode project opens without reconstruction on a Mac.
+**Development build, not a verified release candidate.** The Windows Swift core has passed 33 XCTest tests and a 1,000-game simulation batch with no stalls or illegal actions. The user reports that GitHub Actions now successfully builds the unsigned simulator app and passes simulator UI tests. The new physical-device IPA workflow still requires its first successful remote run. See [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) and [TEST_REPORT.md](TEST_REPORT.md) for validation and remaining work. The checked-in Xcode project opens without reconstruction on a Mac.
 
 ## Windows development
 
@@ -54,7 +54,11 @@ No signing team, certificate, provisioning profile, or Apple account is required
 
 The generic unsigned build uses `DerivedData/GenericSimulator`. UI tests use `DerivedData/UITests-arm64` and `-destination "platform=iOS Simulator,id=$SIMULATOR_ID,arch=arm64" ARCHS=arm64 ONLY_ACTIVE_ARCH=YES`. These command-line build settings apply to the app, local Swift package dependency, and test target in the same build graph; no project-wide Intel exclusion is imposed on developers. Separate product directories prevent the generic build's cached objects from being reused for the test destination. Destination/runtime inventories, full error logs, and XCTest results are uploaded even on failure.
 
-**The architecture fix is not evidence of passing UI tests.** Push the committed changes and inspect the actual simulator test result. To run the selector regression tests locally: `python -m unittest discover -s Scripts/tests -p 'test_*.py' -v`.
+The user reports a successful simulator UI test rerun after the architecture fix. To run the CI helper regression tests locally: `python -m unittest discover -s Scripts/tests -p 'test_*.py' -v`.
+
+## Install on iPhone from Windows
+
+See [Windows iPhone installation](WINDOWS_IPHONE_INSTALL.md) for the separate **Unsigned iPhone IPA** Actions workflow, artifact download, and Sideloadly installation with a free Apple Account. No Mac or paid membership is needed locally. The app uses the stable identifier `io.github.whotookdielon.hexfrontier`, configured in `Config/AppIdentity.json`. The physical-device build and installation remain unverified until actually run.
 
 ## Open, build, and install on a Mac
 
@@ -62,7 +66,7 @@ The generic unsigned build uses `DerivedData/GenericSimulator`. UI tests use `De
 2. Open **Hexfrontier.xcodeproj**, not just `Package.swift`.
 3. Select the **Hexfrontier** scheme and an iPhone/iPad simulator, then Run (⌘R).
 4. Run UI tests with ⌘U. Run package rules tests with `swift test` in Terminal.
-5. For a physical iPhone: set a unique bundle identifier and your development team in Signing & Capabilities, enable Developer Mode on the device, connect/pair it with Xcode, select it, and Run. Physical installation requires Apple's signing workflow on macOS.
+5. For a physical iPhone: retain the configured bundle identifier and select your development team in Signing & Capabilities, enable Developer Mode on the device, connect/pair it with Xcode, select it, and Run. Alternatively, use the Windows installation guide above.
 
 Command-line unsigned build:
 
