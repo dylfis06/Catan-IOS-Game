@@ -1,0 +1,81 @@
+Test Suite 'All tests' started at 2026-11-17 19:16:00.301
+Test Suite 'Debug-windows-x86_64.xctest' started at 2026-11-17 19:16:00.306
+Test Suite 'BoardTests' started at 2026-11-17 19:16:00.306
+Test Case 'BoardTests.testGeometryAndDistributionAcrossSeeds' started at 2026-11-17 19:16:00.306
+Test Case 'BoardTests.testGeometryAndDistributionAcrossSeeds' passed (0.463 seconds)
+Test Case 'BoardTests.testRandomReproducibilityAndDiceBoundaries' started at 2026-11-17 19:16:00.769
+Test Case 'BoardTests.testRandomReproducibilityAndDiceBoundaries' passed (0.012 seconds)
+Test Case 'BoardTests.testVariableSpiralDistributionAndDeterminism' started at 2026-11-17 19:16:00.781
+Test Case 'BoardTests.testVariableSpiralDistributionAndDeterminism' passed (0.2 seconds)
+Test Suite 'BoardTests' passed at 2026-11-17 19:16:00.981
+Executed 3 tests, with 0 failures (0 unexpected) in 0.675 (0.675) seconds
+Test Suite 'EngineTests' started at 2026-11-17 19:16:00.981
+Test Case 'EngineTests.testAIHasNoHiddenInformation' started at 2026-11-17 19:16:00.981
+Test Case 'EngineTests.testAIHasNoHiddenInformation' passed (0.006 seconds)
+Test Case 'EngineTests.testAIProductionAndDecisionsIgnoreDictionaryInsertionOrder' started at 2026-11-17 19:16:00.987
+Test Case 'EngineTests.testAIProductionAndDecisionsIgnoreDictionaryInsertionOrder' passed (0.834 seconds)
+Test Case 'EngineTests.testBankAndPortRatios' started at 2026-11-17 19:16:01.821
+Test Case 'EngineTests.testBankAndPortRatios' passed (0.015 seconds)
+Test Case 'EngineTests.testDevelopmentTimingAndBeforeRollReturn' started at 2026-11-17 19:16:01.836
+Test Case 'EngineTests.testDevelopmentTimingAndBeforeRollReturn' passed (0.012 seconds)
+Test Case 'EngineTests.testDistanceAndSettlementConnection' started at 2026-11-17 19:16:01.847
+Test Case 'EngineTests.testDistanceAndSettlementConnection' passed (0.001 seconds)
+Test Case 'EngineTests.testExactCostsAndCityReplacement' started at 2026-11-17 19:16:01.849
+Test Case 'EngineTests.testExactCostsAndCityReplacement' passed (0.011 seconds)
+Test Case 'EngineTests.testFreeRoadsAndPieceLimits' started at 2026-11-17 19:16:01.859
+Test Case 'EngineTests.testFreeRoadsAndPieceLimits' passed (0.01 seconds)
+Test Case 'EngineTests.testHiddenVictoryPurchasedThisTurnAndTerminalState' started at 2026-11-17 19:16:01.869
+Test Case 'EngineTests.testHiddenVictoryPurchasedThisTurnAndTerminalState' passed (0.01 seconds)
+Test Case 'EngineTests.testKnightNoDiscardAndRobberMustMove' started at 2026-11-17 19:16:01.880
+Test Case 'EngineTests.testKnightNoDiscardAndRobberMustMove' passed (0.011 seconds)
+Test Case 'EngineTests.testLargestArmyAndTieRetention' started at 2026-11-17 19:16:01.891
+Test Case 'EngineTests.testLargestArmyAndTieRetention' passed (0.005 seconds)
+Test Case 'EngineTests.testMonopolyAndPlentyAllResources' started at 2026-11-17 19:16:01.896
+Test Case 'EngineTests.testMonopolyAndPlentyAllResources' passed (0.077 seconds)
+Test Case 'EngineTests.testPurchasedVictoryCardWinsImmediately' started at 2026-11-17 19:16:01.973
+Test Case 'EngineTests.testPurchasedVictoryCardWinsImmediately' passed (0.006 seconds)
+Test Case 'EngineTests.testRejectedActionIsAtomicIncludingRandomness' started at 2026-11-17 19:16:01.978
+Test Case 'EngineTests.testRejectedActionIsAtomicIncludingRandomness' passed (0.01 seconds)
+Test Case 'EngineTests.testRoadConnectivityAndBlockedBuilding' started at 2026-11-17 19:16:01.989
+Test Case 'EngineTests.testRoadConnectivityAndBlockedBuilding' passed (0.001 seconds)
+Test Case 'EngineTests.testSavePreservesFutureRandomSequence' started at 2026-11-17 19:16:01.990
+Test Case 'EngineTests.testSavePreservesFutureRandomSequence' passed (0.104 seconds)
+Test Case 'EngineTests.testSaveRoundTripAndCorruption' started at 2026-11-17 19:16:02.095
+Test Case 'EngineTests.testSaveRoundTripAndCorruption' passed (0.47 seconds)
+Test Case 'EngineTests.testSeededFullGameSmoke' started at 2026-11-17 19:16:02.565
+Test Case 'EngineTests.testSeededFullGameSmoke' passed (1.722 seconds)
+Test Case 'EngineTests.testSetupSnakeAndStartingResources' started at 2026-11-17 19:16:04.287
+Test Case 'EngineTests.testSetupSnakeAndStartingResources' passed (0.043 seconds)
+Test Case 'EngineTests.testSevenDiscardsHalfOnlyOnce' started at 2026-11-17 19:16:04.329
+Test Case 'EngineTests.testSevenDiscardsHalfOnlyOnce' passed (0.004 seconds)
+Test Case 'EngineTests.testTradeRejectAcceptCounterAndNoGifts' started at 2026-11-17 19:16:04.334
+Test Case 'EngineTests.testTradeRejectAcceptCounterAndNoGifts' passed (0.014 seconds)
+Test Case 'EngineTests.testUnfundedTradeCannotBeAccepted' started at 2026-11-17 19:16:04.348
+Test Case 'EngineTests.testUnfundedTradeCannotBeAccepted' passed (0.006 seconds)
+Test Suite 'EngineTests' passed at 2026-11-17 19:16:04.354
+Executed 21 tests, with 0 failures (0 unexpected) in 3.372 (3.372) seconds
+Test Suite 'ProductionAndRoadTests' started at 2026-11-17 19:16:04.354
+Test Case 'ProductionAndRoadTests.testBranchesAreNotSummed' started at 2026-11-17 19:16:04.354
+Test Case 'ProductionAndRoadTests.testBranchesAreNotSummed' passed (0.002 seconds)
+Test Case 'ProductionAndRoadTests.testExhaustedDevelopmentDeckAndPlentyBank' started at 2026-11-17 19:16:04.356
+Test Case 'ProductionAndRoadTests.testExhaustedDevelopmentDeckAndPlentyBank' passed (0.017 seconds)
+Test Case 'ProductionAndRoadTests.testLoopBranchAndOpponentInterruption' started at 2026-11-17 19:16:04.373
+Test Case 'ProductionAndRoadTests.testLoopBranchAndOpponentInterruption' passed (0.121 seconds)
+Test Case 'ProductionAndRoadTests.testRandomTheftEligibilityAndConservation' started at 2026-11-17 19:16:04.493
+Test Case 'ProductionAndRoadTests.testRandomTheftEligibilityAndConservation' passed (0.015 seconds)
+Test Case 'ProductionAndRoadTests.testRoadAwardClaimAndInvalidation' started at 2026-11-17 19:16:04.508
+Test Case 'ProductionAndRoadTests.testRoadAwardClaimAndInvalidation' passed (0.238 seconds)
+Test Case 'ProductionAndRoadTests.testRoadTieRetainsHolderAndLongerLoopTransfers' started at 2026-11-17 19:16:04.746
+Test Case 'ProductionAndRoadTests.testRoadTieRetainsHolderAndLongerLoopTransfers' passed (0.01 seconds)
+Test Case 'ProductionAndRoadTests.testSettlementCityAndRobberProduction' started at 2026-11-17 19:16:04.756
+Test Case 'ProductionAndRoadTests.testSettlementCityAndRobberProduction' passed (0.034 seconds)
+Test Case 'ProductionAndRoadTests.testShortageMultipleRecipientsReceiveNothing' started at 2026-11-17 19:16:04.789
+Test Case 'ProductionAndRoadTests.testShortageMultipleRecipientsReceiveNothing' passed (0.009 seconds)
+Test Case 'ProductionAndRoadTests.testSoleRecipientReceivesRemainingSupply' started at 2026-11-17 19:16:04.798
+Test Case 'ProductionAndRoadTests.testSoleRecipientReceivesRemainingSupply' passed (0.005 seconds)
+Test Suite 'ProductionAndRoadTests' passed at 2026-11-17 19:16:04.803
+Executed 9 tests, with 0 failures (0 unexpected) in 0.448 (0.448) seconds
+Test Suite 'Debug-windows-x86_64.xctest' passed at 2026-11-17 19:16:04.803
+Executed 33 tests, with 0 failures (0 unexpected) in 4.495 (4.495) seconds
+Test Suite 'All tests' passed at 2026-11-17 19:16:04.803
+Executed 33 tests, with 0 failures (0 unexpected) in 4.495 (4.495) seconds

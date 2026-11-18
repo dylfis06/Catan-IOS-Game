@@ -1,0 +1,238 @@
+import SpriteKit
+import SwiftUI
+import HexfrontierCore
+
+enum Placement: String, CaseIterable { case settlement, road, city, robber }
+
+/// All selectable coordinates come from the engine graph. Artwork is original procedural vector art.
+@MainActor final class BoardScene: SKScene {
+    private let world = SKNode()
+    private let boardCamera = SKCameraNode()
+    private var state: GameState?
+    private var placement: Placement?
+    private var legal: [GameAction] = []
+    private var touchStart: CGPoint?
+    private var lastPoint: CGPoint?
+    private var pinchDistance: CGFloat?
+    private var dragged = false
+    private var renderedRevision: Int?
+    var select: ((GameAction) -> Void)?
+    var zoomSensitivity: CGFloat = 1
+    private let unit: CGFloat = 53
+    override init(size: CGSize) {
+        super.init(size: size); scaleMode = .resizeFill; backgroundColor = UIColor(Theme.ocean)
+        addChild(world); addChild(boardCamera); camera = boardCamera
+    }
+    required init?(coder: NSCoder) { fatalError("Use init(size:)") }
+    override func didChangeSize(_ oldSize: CGSize) { resetCamera() }
+    func resetCamera() { boardCamera.position = .zero; boardCamera.setScale(max(620 / max(size.width, 1), 590 / max(size.height, 1))) }
+    func point(_ vertex: Vertex) -> CGPoint { CGPoint(x: CGFloat(vertex.x) * sqrt(3) / 2 * unit, y: CGFloat(vertex.y) / 2 * unit) }
+    func center(_ tile: HexTile) -> CGPoint { CGPoint(x: CGFloat(2 * tile.coordinate.q + tile.coordinate.r) * sqrt(3) / 2 * unit, y: CGFloat(3 * tile.coordinate.r) / 2 * unit) }
+    func update(state: GameState, placement: Placement?, preferences: Preferences, reduceMotion: Bool, events: [GameEvent] = []) {
+        let fresh = self.state == nil
+        let previousRobber = self.state.map { center($0.board.hexes[$0.robber]) }
+        let animate = !reduceMotion && !preferences.reducedMotion && renderedRevision != state.revision && !fresh
+        renderedRevision = state.revision
+        self.state = state; self.placement = placement; zoomSensitivity = CGFloat(preferences.zoomSensitivity)
+        legal = state.legalActions(for: state.decisionPlayer)
+        if state.players[state.decisionPlayer].difficulty != nil { legal = [] }
+        world.removeAllChildren()
+        // Quiet ocean contours frame the island without continuous redraws or textures.
+        for ring in 0..<4 {
+            let contour = SKShapeNode(ellipseOf: CGSize(width: CGFloat(490 + ring * 27), height: CGFloat(460 + ring * 27)))
+            contour.strokeColor = UIColor(red: 0.19, green: 0.43, blue: 0.47, alpha: 0.12 - CGFloat(ring) * 0.02)
+            contour.lineWidth = 2; world.addChild(contour)
+        }
+        for (h, tile) in state.board.hexes.enumerated() {
+            let path = CGMutablePath()
+            let points = tile.vertices.map { point(state.board.vertices[$0]) }
+            path.addLines(between: points); path.closeSubpath()
+            let shadow = SKShapeNode(path: path); shadow.position.y = -5; shadow.fillColor = UIColor.black.withAlphaComponent(0.3); shadow.strokeColor = .clear; world.addChild(shadow)
+            let shape = SKShapeNode(path: path)
+            shape.fillColor = tile.resource.map { UIColor(Theme.resources[$0.rawValue]) } ?? UIColor(red: 0.77, green: 0.63, blue: 0.39, alpha: 1)
+            shape.strokeColor = UIColor(Theme.parchment).withAlphaComponent(preferences.highContrast ? 0.9 : 0.65); shape.lineWidth = 2.5
+            world.addChild(shape)
+            let c = center(tile)
+            terrainArt(tile.resource, center: c, index: h)
+            if preferences.showLabels {
+                let name = label(tile.resource?.name.uppercased() ?? "DESERT", size: 7, color: .black.withAlphaComponent(0.6))
+                name.position = CGPoint(x: c.x, y: c.y - 36); world.addChild(name)
+            }
+            if let number = tile.number {
+                let token = SKShapeNode(circleOfRadius: 16); token.position = c; token.fillColor = UIColor(Theme.parchment)
+                token.strokeColor = UIColor(red: 0.45, green: 0.32, blue: 0.17, alpha: 0.8); token.lineWidth = 1.5; world.addChild(token)
+                let red = number == 6 || number == 8
+                let text = label("\(number)", size: 18, color: red ? UIColor(red: 0.66, green: 0.19, blue: 0.13, alpha: 1) : UIColor(Theme.ocean))
+                text.position = CGPoint(x: c.x, y: c.y + 2); world.addChild(text)
+                let pips = label(String(repeating: "•", count: tile.pips), size: 8, color: red ? .systemRed : .darkGray)
+                pips.position = CGPoint(x: c.x, y: c.y - 10); world.addChild(pips)
+            }
+        }
+        for port in state.board.ports {
+            let e = state.board.edges[port.edge], a = point(state.board.vertices[e.a]), b = point(state.board.vertices[e.b])
+            let mid = CGPoint(x: (a.x + b.x) / 2, y: (a.y + b.y) / 2)
+            let length = max(1, hypot(mid.x, mid.y)), outward = CGPoint(x: mid.x / length * 33, y: mid.y / length * 33)
+            let destination = CGPoint(x: mid.x + outward.x, y: mid.y + outward.y)
+            for source in [a, b] { line(source, destination, color: UIColor(Theme.parchment).withAlphaComponent(0.5), width: 2) }
+            let harbor = SKShapeNode(rectOf: CGSize(width: 48, height: 24), cornerRadius: 6)
+            harbor.position = destination; harbor.fillColor = UIColor(Theme.panel); harbor.strokeColor = UIColor(Theme.gold); world.addChild(harbor)
+            let title = port.resource.map { "2:1 \($0.name.prefix(3))" } ?? "3:1 Any"
+            let text = label(title, size: 9, color: UIColor(Theme.parchment)); text.position = destination; world.addChild(text)
+        }
+        for e in state.roads.keys.sorted() {
+            let owner = state.roads[e]!, edge = state.board.edges[e], a = point(state.board.vertices[edge.a]), b = point(state.board.vertices[edge.b])
+            line(a, b, color: UIColor.black.withAlphaComponent(0.6), width: 10)
+            line(a, b, color: UIColor(Theme.players[owner]), width: 7)
+            line(CGPoint(x: a.x, y: a.y + 1.5), CGPoint(x: b.x, y: b.y + 1.5), color: .white.withAlphaComponent(0.3), width: 1)
+        }
+        for v in state.buildings.keys.sorted() {
+            let building = state.buildings[v]!, c = point(state.board.vertices[v])
+            let path = CGMutablePath()
+            if building.city {
+                path.addLines(between: [CGPoint(x: -13, y: -9), CGPoint(x: -13, y: 10), CGPoint(x: -7, y: 16), CGPoint(x: 0, y: 10), CGPoint(x: 0, y: 4), CGPoint(x: 11, y: 4), CGPoint(x: 11, y: -9)])
+            } else { path.addLines(between: [CGPoint(x: -9, y: -8), CGPoint(x: -9, y: 4), CGPoint(x: 0, y: 12), CGPoint(x: 9, y: 4), CGPoint(x: 9, y: -8)]) }
+            path.closeSubpath()
+            let house = SKShapeNode(path: path); house.position = c; house.fillColor = UIColor(Theme.players[building.owner]); house.strokeColor = UIColor(Theme.ocean); house.lineWidth = 2.5; world.addChild(house)
+            let badge = label("\(building.owner + 1)", size: 9, color: UIColor(Theme.ocean)); badge.position = c; world.addChild(badge)
+        }
+        let robberCenter = center(state.board.hexes[state.robber])
+        let robberGroup = SKNode(); robberGroup.position = robberCenter; world.addChild(robberGroup)
+        let robber = SKShapeNode(ellipseOf: CGSize(width: 17, height: 27)); robber.position = CGPoint(x: 24, y: 10)
+        robber.fillColor = UIColor(Theme.ocean); robber.strokeColor = UIColor(Theme.parchment); robber.lineWidth = 1.5; robberGroup.addChild(robber)
+        let head = SKShapeNode(circleOfRadius: 6); head.position = CGPoint(x: 24, y: 26); head.fillColor = UIColor(Theme.ocean); head.strokeColor = UIColor(Theme.parchment); robberGroup.addChild(head)
+        if animate, let previousRobber, previousRobber != robberCenter {
+            robberGroup.position = previousRobber
+            let move = SKAction.move(to: robberCenter, duration: preferences.fastAnimations ? 0.15 : 0.4); move.timingMode = .easeInEaseOut; robberGroup.run(move)
+        }
+        for action in legal {
+            switch action {
+            case .settlement(let v) where placement == .settlement, .city(let v) where placement == .city:
+                highlight(point(state.board.vertices[v]), radius: 12, animate: !reduceMotion && !preferences.reducedMotion)
+            case .road(let e) where placement == .road:
+                let edge = state.board.edges[e]; line(point(state.board.vertices[edge.a]), point(state.board.vertices[edge.b]), color: UIColor(Theme.gold).withAlphaComponent(0.8), width: 6)
+            case .moveRobber(let h) where placement == .robber:
+                highlight(center(state.board.hexes[h]), radius: 22, animate: !reduceMotion && !preferences.reducedMotion)
+            default: break
+            }
+        }
+        if animate { animateEvents(events, state: state, fast: preferences.fastAnimations) }
+        if fresh { resetCamera() }
+    }
+    private func animateEvents(_ events: [GameEvent], state: GameState, fast: Bool) {
+        let duration = fast ? 0.3 : 0.85
+        for event in events {
+            switch event.kind {
+            case .build:
+                guard let location = event.location else { continue }
+                let p: CGPoint
+                if event.message == "Built a road" {
+                    let e = state.board.edges[location], a = point(state.board.vertices[e.a]), b = point(state.board.vertices[e.b])
+                    p = CGPoint(x: (a.x + b.x) / 2, y: (a.y + b.y) / 2)
+                } else { p = point(state.board.vertices[location]) }
+                burst(at: p, color: UIColor(Theme.players[event.player]), duration: duration)
+            case .dice:
+                for tile in state.board.hexes where tile.number == state.dice.reduce(0, +) {
+                    let glow = SKShapeNode(circleOfRadius: 19); glow.position = center(tile); glow.strokeColor = UIColor(Theme.gold); glow.lineWidth = 4; world.addChild(glow)
+                    glow.run(.sequence([.group([.scale(to: 1.8, duration: duration), .fadeOut(withDuration: duration)]), .removeFromParent()]))
+                }
+            case .production, .trade, .card, .theft, .award:
+                let symbol: String
+                switch event.kind { case .production: symbol = "+"; case .trade: symbol = "⇄"; case .card: symbol = "▣"; case .theft: symbol = "↗"; default: symbol = "★" }
+                let text = label(symbol, size: 36, color: UIColor(Theme.gold)); text.position = CGPoint(x: 0, y: 190); world.addChild(text)
+                text.run(.sequence([.group([.moveBy(x: 0, y: 35, duration: duration), .fadeOut(withDuration: duration)]), .removeFromParent()]))
+            case .victory:
+                for i in 0..<12 { burst(at: CGPoint(x: CGFloat(i % 4 - 2) * 100, y: CGFloat(i / 4 - 1) * 100), color: UIColor(Theme.gold), duration: duration * 2) }
+            default: break
+            }
+        }
+    }
+    private func burst(at point: CGPoint, color: UIColor, duration: Double) {
+        for i in 0..<8 {
+            let mote = SKShapeNode(circleOfRadius: 3); mote.fillColor = color; mote.strokeColor = .clear; mote.position = point; world.addChild(mote)
+            let angle = CGFloat(i) * .pi / 4
+            mote.run(.sequence([.group([.moveBy(x: cos(angle) * 30, y: sin(angle) * 30, duration: duration), .fadeOut(withDuration: duration)]), .removeFromParent()]))
+        }
+    }
+    private func label(_ text: String, size: CGFloat, color: UIColor) -> SKLabelNode {
+        let node = SKLabelNode(fontNamed: "AvenirNext-DemiBold"); node.text = text; node.fontSize = size; node.fontColor = color; node.verticalAlignmentMode = .center; return node
+    }
+    private func line(_ a: CGPoint, _ b: CGPoint, color: UIColor, width: CGFloat) {
+        let path = CGMutablePath(); path.move(to: a); path.addLine(to: b)
+        let node = SKShapeNode(path: path); node.strokeColor = color; node.lineWidth = width; node.lineCap = .round; world.addChild(node)
+    }
+    private func highlight(_ point: CGPoint, radius: CGFloat, animate: Bool) {
+        let node = SKShapeNode(circleOfRadius: radius); node.position = point; node.strokeColor = UIColor(Theme.gold); node.fillColor = UIColor(Theme.gold).withAlphaComponent(0.2); node.lineWidth = 3; world.addChild(node)
+        if animate { node.run(.repeatForever(.sequence([.fadeAlpha(to: 0.45, duration: 0.7), .fadeAlpha(to: 1, duration: 0.7)]))) }
+    }
+    private func terrainArt(_ resource: Resource?, center c: CGPoint, index: Int) {
+        var rng = SeededRandom(seed: UInt64(index + 42))
+        for i in 0..<9 {
+            let angle = CGFloat(i) * .pi * 2 / 9
+            let radius = CGFloat(25 + rng.index(13))
+            let p = CGPoint(x: c.x + cos(angle) * radius, y: c.y + sin(angle) * radius * 0.85)
+            let path = CGMutablePath()
+            let node: SKShapeNode
+            switch resource {
+            case .lumber:
+                path.addLines(between: [CGPoint(x: -6, y: -4), CGPoint(x: 0, y: 11), CGPoint(x: 6, y: -4)]); path.closeSubpath()
+                node = SKShapeNode(path: path); node.fillColor = UIColor(red: 0.08, green: 0.30 + CGFloat(i % 3) * 0.03, blue: 0.19, alpha: 0.8)
+            case .ore:
+                path.addLines(between: [CGPoint(x: -9, y: -6), CGPoint(x: 0, y: 11), CGPoint(x: 10, y: -6)]); path.closeSubpath()
+                node = SKShapeNode(path: path); node.fillColor = UIColor(white: i % 2 == 0 ? 0.82 : 0.32, alpha: 0.7)
+            case .grain:
+                path.move(to: CGPoint(x: 0, y: -7)); path.addLine(to: CGPoint(x: 0, y: 7))
+                for y in [-2, 2, 6] { path.move(to: CGPoint(x: -4, y: CGFloat(y + 2))); path.addLine(to: CGPoint(x: 0, y: CGFloat(y))); path.addLine(to: CGPoint(x: 4, y: CGFloat(y + 2))) }
+                node = SKShapeNode(path: path); node.strokeColor = UIColor(red: 0.55, green: 0.35, blue: 0.10, alpha: 0.6); node.lineWidth = 1.4
+            case .wool:
+                node = SKShapeNode(ellipseOf: CGSize(width: 9, height: 6)); node.fillColor = UIColor(white: 0.97, alpha: 0.85)
+            case .brick:
+                node = SKShapeNode(ellipseOf: CGSize(width: 17, height: 10)); node.fillColor = UIColor(red: 0.48, green: 0.22, blue: 0.14, alpha: 0.5)
+            case nil:
+                path.move(to: CGPoint(x: -8, y: -2)); path.addQuadCurve(to: CGPoint(x: 8, y: -2), control: CGPoint(x: 0, y: 6))
+                node = SKShapeNode(path: path); node.strokeColor = UIColor(red: 0.53, green: 0.39, blue: 0.23, alpha: 0.4); node.lineWidth = 1
+            }
+            if resource != .grain && resource != nil { node.strokeColor = .clear }
+            node.position = p; world.addChild(node)
+        }
+    }
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        if let touch = touches.first { touchStart = touch.location(in: self); lastPoint = touch.location(in: self); dragged = false }
+        if let all = event?.allTouches, all.count == 2 {
+            let pair = Array(all); pinchDistance = distance(pair[0].location(in: view), pair[1].location(in: view)); dragged = true
+        }
+    }
+    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
+        if let all = event?.allTouches, all.count == 2 {
+            let pair = Array(all), d = distance(pair[0].location(in: view), pair[1].location(in: view))
+            if let previous = pinchDistance, d > 0 { boardCamera.setScale(min(4, max(0.45, boardCamera.xScale * pow(previous / d, zoomSensitivity)))) }
+            pinchDistance = d; dragged = true; return
+        }
+        guard let touch = touches.first, let previous = lastPoint else { return }
+        let point = touch.location(in: self)
+        if let start = touchStart, distance(point, start) > 6 { dragged = true }
+        if dragged { boardCamera.position.x += previous.x - point.x; boardCamera.position.y += previous.y - point.y }
+        lastPoint = touch.location(in: self)
+    }
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
+        defer { pinchDistance = nil; touchStart = nil; lastPoint = nil }
+        guard let touch = touches.first else { return }
+        if touch.tapCount == 2 { resetCamera(); return }
+        guard !dragged, let state else { return }
+        let point = touch.location(in: world)
+        var candidates: [(GameAction, CGFloat)] = []
+        for action in legal {
+            switch action {
+            case .settlement(let v) where placement == .settlement, .city(let v) where placement == .city:
+                candidates.append((action, distance(point, self.point(state.board.vertices[v]))))
+            case .road(let e) where placement == .road:
+                let edge = state.board.edges[e], a = self.point(state.board.vertices[edge.a]), b = self.point(state.board.vertices[edge.b])
+                candidates.append((action, distance(point, CGPoint(x: (a.x + b.x) / 2, y: (a.y + b.y) / 2))))
+            case .moveRobber(let h) where placement == .robber: candidates.append((action, distance(point, center(state.board.hexes[h]))))
+            default: break
+            }
+        }
+        if let best = candidates.min(by: { $0.1 < $1.1 }), best.1 < 30 * max(1, boardCamera.xScale) { select?(best.0) }
+    }
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) { pinchDistance = nil; touchStart = nil; lastPoint = nil; dragged = false }
+    private func distance(_ a: CGPoint, _ b: CGPoint) -> CGFloat { hypot(a.x - b.x, a.y - b.y) }
+}

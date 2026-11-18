@@ -1,0 +1,79 @@
+name: Native iOS and cross-platform rules
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: hexfrontier-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core-linux:
+    runs-on: ubuntu-latest
+    container: swift:6.0.3
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: swift --version
+      - name: Core XCTest suite
+        run: swift test --parallel
+      - name: 1000 reproducible full games
+        run: swift run -c release hexfrontier-sim --games 1000 --output simulation-results.json
+      - name: Fair mixed-difficulty benchmark
+        run: swift run -c release hexfrontier-sim --games 300 --seed 10001 --benchmark --output benchmark-results.json
+      - name: Upload simulation diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: simulations-linux
+          path: |
+            *results.json
+            failure-*.json
+          if-no-files-found: ignore
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Report installed Xcode and SDKs
+        run: |
+          xcode-select -p
+          xcodebuild -version
+          xcodebuild -showsdks
+          swift --version
+      - name: Core tests on Apple toolchain
+        run: |
+          set -o pipefail
+          swift test 2>&1 | tee core-tests.log
+      - name: Build unsigned simulator application
+        run: |
+          set -o pipefail
+          xcodebuild -project Hexfrontier.xcodeproj -scheme Hexfrontier -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO build 2>&1 | tee ios-build.log
+      - name: Select available iPhone simulator
+        run: |
+          xcrun simctl list devices available -j > simulators.json
+          python3 Scripts/select_simulator.py >> "$GITHUB_ENV"
+      - name: Simulator UI smoke tests
+        run: |
+          set -o pipefail
+          xcodebuild -project Hexfrontier.xcodeproj -scheme Hexfrontier -configuration Debug -destination "platform=iOS Simulator,id=$SIMULATOR_ID" -derivedDataPath DerivedData -resultBundlePath TestResults/UITests.xcresult CODE_SIGNING_ALLOWED=NO test 2>&1 | tee ios-tests.log
+      - name: Report job result
+        if: always()
+        env:
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          echo "## iOS build and simulator validation: $JOB_STATUS" >> "$GITHUB_STEP_SUMMARY"
+          echo 'Download the build logs and XCTest result bundle below for exact diagnostics. An unexecuted or failed step is not a passing build.' >> "$GITHUB_STEP_SUMMARY"
+          grep -E 'error:|failed|Executed .* tests' ios-build.log ios-tests.log core-tests.log >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Upload Xcode logs and test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xcode-build-and-tests
+          path: |
+            *.log
+            simulators.json
+            TestResults/
+          if-no-files-found: ignore

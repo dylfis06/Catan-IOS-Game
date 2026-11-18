@@ -1,0 +1,71 @@
+# Development status
+
+This is an implementation milestone, not a completed production release. A checkbox for source implementation does not imply a successful Xcode build or device acceptance. Consult TEST_REPORT.md for executed checks.
+
+## Phase 1 — Foundation
+
+- [x] Native Xcode project, shared scheme, iOS 17 settings, original app icon
+- [x] Cross-platform Swift package; no UI imports in engine/AI/simulator
+- [x] Exact axial/lattice board topology, neighbors, ports, deterministic generation
+- [x] Models, resource costs/supply, seeded RNG, explicit phases and transactional commands
+- [x] Foundation XCTest source and structural validation script
+- [ ] Validate the app through an actual macOS Xcode build
+
+## Phase 2 — Complete gameplay
+
+- [x] Snake setup and starting resource allocation
+- [x] Production and bank-shortage rules
+- [x] Roads, settlements, cities, connection and piece limits
+- [x] All five development-card types and timing restrictions
+- [x] Seven discards, robber movement, victim selection and random theft
+- [x] Bank/port trading, domestic offers, accept/reject/counter, bounded negotiation
+- [x] Longest-trail search and road/army scoring
+- [x] Public/private scores and active-turn-only immediate victory
+- [ ] Exhaustive rules audit and all listed edge-case test scenarios
+
+## Phase 3 — AI
+
+- [x] Explicit public/own-information observation boundary
+- [x] Three distinct policies, opening evaluation, goals, bank/domestic trades
+- [x] Route search, discard priorities, robber strategy, card handling
+- [x] Hard road-award evaluation and bounded economic lookahead
+- [x] Reproducible simulation CLI, action cap, failure saves and benchmark output
+- [x] 1,000 completed seeded games, zero stalls and zero illegal actions on Windows
+- [x] 1,000 separate-process replay summaries match after deterministic floating-point accumulation fix
+- [x] 300-game mixed benchmark: Hard 153 wins, Medium 141, Easy 6; Hard/Easy seats alternated
+- [ ] Probabilistic opponent modeling, refined race risks and deeper planning
+
+## Phase 4 — iOS interface
+
+- [x] Native menu, setup, HUD, board, legal location selection and confirmation
+- [x] Build, trade, cards, discard, robber, victim and counteroffer interfaces
+- [x] Human versus two/three independently configured bots
+- [x] Win screen with score breakdown, rematch and menu
+- [x] Main-actor coordination and background immutable AI decisions
+- [ ] Compile and exercise every screen/phase in an iOS simulator
+
+## Phase 5 — Visual polish
+
+- [x] Original procedural terrain motifs, sea contours, coast borders, port labels
+- [x] Distinct road/house/city pieces and numbered player badges
+- [x] Token pips, camera zoom/pan/reset, legal placement highlights
+- [x] Cohesive ocean/parchment/gold SwiftUI styling and resource cards
+- [ ] Final illustrated art pass and premium visual/device review
+- [x] Initial construction bursts, production-token pulses, robber travel, event glyphs and victory bursts
+- [ ] Full dice-roll and resource/card travel animations, final motion polish
+- [x] Original synthesized sound cues, sound volume and mute
+- [ ] Background music and music volume
+- [x] Human player color selection
+
+## Phase 6 — Reliability
+
+- [x] Atomic versioned Codable save; preserve existing state on rejected action/write failure
+- [x] Resume mandatory decisions and AI turns; replacement warning for unfinished matches
+- [x] Preferences, completed-match statistics and original field guide
+- [x] Reduced-motion setting, system Reduce Motion, high contrast, textual location choices
+- [x] Linux and unsigned macOS simulator CI, UI smoke-test source, diagnostic artifacts
+- [x] Windows Swift 6.4.2: 33 XCTest tests passed; simulation/benchmark outcomes reviewed
+- [ ] Execute Linux CI and macOS simulator CI after pushing to a configured GitHub remote
+- [ ] Extensive UI automation, accessible-board/device-layout QA, performance/battery measurements
+- [ ] Guided interactive tutorial
+- [ ] macOS signing, physical-device testing and release acceptance

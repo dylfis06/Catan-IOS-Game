@@ -1,0 +1,65 @@
+# Actual validation report
+
+Date: November 17, 2026. Platform: Windows x64. Toolchain: Swift 6.4.2, MSVC 14.51, Windows SDK 10.0.26100.
+
+## Executed successfully
+
+| Check | Actual result |
+| --- | --- |
+| Native Swift package debug build | Passed on Windows |
+| `swift test` | 33 XCTest tests, 0 failures |
+| Release simulation executable | Built and ran on Windows |
+| Seeds 1–1000, five rotating configurations | 1,000 completed; 0 stalled; 0 illegal actions |
+| Seeds 10001–10300, mixed-difficulty benchmark | 300 completed; 0 stalled; 0 illegal actions |
+| Separate-process replay of seeds 1–1000 | 1,000 matching gameplay summaries, excluding wall-clock duration |
+| Swift frontend syntax-only parse of iOS/UI-test sources | Passed; **not Apple-framework type checking** |
+| Repository structural checker | Passed: Xcode source/target references, scheme XML, assets, package isolation and independent board audit |
+
+The XCTest suite includes 250 balanced-board seeds, 100 variable-board seeds, RNG boundaries/distribution sanity, setup for three/four players, costs, connectivity/distance, city replacement, ports, player trades/counters, all card types and key timing rules, seven/robber/theft, production shortages, loop/branch/block/tie/transfer road scenarios, Largest Army tie retention, immediate hidden-card victory, rejected-command atomicity, persistence and future-RNG round trips, privacy-boundary behavior, and full-game smoke tests for all three difficulties.
+
+The package uses XCTest. A trailing Swift Testing message saying “0 tests” refers to that separate runner and does not replace the preceding 33-test XCTest result.
+
+## Simulation evidence
+
+Raw game records are in [windows-games-1000.json](Docs/Validation/windows-games-1000.json), [windows-benchmark-300.json](Docs/Validation/windows-benchmark-300.json), and [windows-replay-1000.json](Docs/Validation/windows-replay-1000.json). The [summary](Docs/Validation/summary.json) records exact timings, aggregates and SHA-256 hashes of the tested core/simulator source. [XCTest output](Docs/Validation/windows-xctest.txt) lists executed cases. The independent replay comparison checks seed, configuration, winner, turn count, action count, every final score, and failure status.
+
+The 1,000-game batch rotates equally through Easy-only, Medium-only, Hard-only, three-player mixed, and four-player mixed configurations. Mean length: **68.282 turns**. Mean final score across all seats: **7.2821875**. Win totals are Easy 206, Medium 338, Hard 456; Hard occupies 1,200 seats versus 1,000 each for Easy/Medium, so these raw win totals are not a fair standalone strength comparison.
+
+The separate 300-game benchmark gives each difficulty 300 seats and alternates Hard/Easy positions against Medium. Results: **Hard 153 (51%), Medium 141 (47%), Easy 6 (2%)**. Mean length: **63.1567 turns**. It supports Hard being stronger than Easy in this sample. It does not establish a significant advantage over Medium, and it is not a substitute for paired layouts and all seat permutations.
+
+Timing is wall-clock time, not CPU time. The development environment suspended some runs, producing large wall-clock outliers; raw timings are preserved rather than adjusted. Use the median cautiously, and never use these desktop durations as evidence of iPhone frame rate or battery performance.
+
+## Failures encountered and corrected
+
+1. Swift was initially absent. Installed the official Swift 6.4.2 toolchain through WinGet, including its Python 3.10 prerequisite.
+2. Initial compilation could not find `stdlib.h`: MSVC existed but Windows SDK headers were missing. Installed Windows SDK 10.0.26100 and added a current-session Visual Studio/Swift environment helper.
+3. The first source compile rejected synthesized `GameState: Equatable` because `SeededRandom` lacked conformance. Added that conformance and reran successfully.
+4. Source review found an initializer closure that captured partially initialized state; changed it to capture the local starting-player value before compilation.
+5. Source review found that bot-accepted human trades were omitted from human statistics. Added structured trade-participant metadata and a regression assertion. Core tests were rerun afterward.
+6. Source review found a canceled AI task could remain installed across a rematch. Cleared the task reference and busy state when starting a new match. This app-layer fix is syntax checked, pending iOS runtime validation.
+7. Repeated batches exposed a few differing final scores despite identical seeds, winners and turn counts. AI production estimates had summed floating-point values in randomized dictionary order. Sorted building IDs before accumulation and added an insertion-order regression test, then reran validation.
+8. An unfunded offer correctly failed acceptance, but its direct-action list still included Accept. Filtered that action out and added a regression assertion. Repeated the final test and simulation checks afterward.
+
+Windows emitted a recoverable toolchain `wchar_t` module warning on the first successful build, and a `.build/debug`/`.build/release` convenience symlink warning. The commands still exited successfully. Enabling Developer Mode may resolve the symlink warning. No source warning was suppressed to obtain a pass.
+
+## Not executed / not established
+
+- **No macOS Xcode build has run. Do not claim the iOS application compiles.**
+- No iOS simulator launch, UI test execution, physical-device test, signing or installation.
+- Linux CI has been configured but not executed in this workspace.
+- No GitHub remote was configured, so the committed workflow has not been triggered remotely.
+- No visual layout, VoiceOver, Dynamic Type, touch responsiveness, frame-rate or battery acceptance on an actual Apple device.
+- The tests are substantial but not exhaustive coverage of every requested edge case. A complete independent rules audit remains outstanding.
+- No claim of production readiness or absence of all game-breaking bugs follows from these results.
+
+## Reproduce
+
+```powershell
+. .\Scripts\Enter-SwiftEnvironment.ps1
+swift test
+swift run -c release hexfrontier-sim --games 1000 --seed 1 --output simulation-results.json
+swift run -c release hexfrontier-sim --games 300 --seed 10001 --benchmark --output benchmark-results.json
+python Scripts/summarize_simulations.py simulation-results.json
+```
+
+See README.md for toolchain installation and the exact unsigned `xcodebuild` command. GitHub Actions uploads failing logs and simulator `.xcresult` bundles instead of converting failures to passes.

@@ -1,0 +1,105 @@
+# Hexfrontier
+
+A native, offline iOS/iPadOS settlement strategy game, with a platform-independent Swift rules engine. Original SwiftUI presentation and procedural SpriteKit artwork; no web view, server, account, or third-party runtime dependency.
+
+**Development build, not a verified release candidate.** The Windows Swift core has passed 33 XCTest tests and a 1,000-game simulation batch with no stalls or illegal actions. See [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) and [TEST_REPORT.md](TEST_REPORT.md) for exact validation and remaining work. An Xcode project is checked in; it does not need reconstruction on a Mac. iOS compilation and runtime behavior remain unverified until the macOS workflow succeeds.
+
+## Windows development
+
+The engine, geometry, AI, persistence format, XCTest suite, and simulation executable are one Swift Package. SwiftUI, UIKit, and SpriteKit exist only in `Hexfrontier/`, outside package targets.
+
+1. Enable Windows **Settings → System → Advanced → For developers → Developer Mode** (the location varies by Windows version).
+2. Install the Windows SDK and MSVC C++ tooling. Swift's official instructions currently use Visual Studio 2022:
+
+```powershell
+winget install --id Microsoft.VisualStudio.2022.Community --exact --force --custom "--add Microsoft.VisualStudio.Component.Windows11SDK.22000 --add Microsoft.VisualStudio.Component.VC.Tools.x86.x64 --add Microsoft.VisualStudio.Component.VC.Tools.ARM64" --source winget
+winget install --id Swift.Toolchain -e --source winget
+```
+
+If Visual Studio is already installed, use its Installer to add the C++ workload and Windows SDK instead of installing another edition. Follow the [official Swift Windows instructions](https://www.swift.org/install/windows/winget/) for the supported prerequisite versions. Toolchain installers may need elevation. Restart PowerShell after installation so PATH and SDK settings refresh. If SDK discovery fails, use an x64 Native Tools/Developer PowerShell for Visual Studio.
+
+The repository also includes a current-session environment helper:
+
+```powershell
+. .\Scripts\Enter-SwiftEnvironment.ps1
+swift test
+```
+
+It locates Visual Studio via `vswhere`, enters the x64 developer environment, and refreshes Swift's PATH/SDK settings without changing your working directory. If the compiler reports `stdlib.h` missing, install the Windows SDK headers (for example, `winget install --id Microsoft.WindowsSDK.10.0.26100 -e --source winget`) and reopen the shell.
+
+This workspace was tested with Swift 6.4.2, MSVC 14.51, and Windows SDK 10.0.26100. The Swift installer also installed its Python 3.10 prerequisite. A `.build/debug` or `.build/release` symbolic-link warning did not prevent builds/tests here; enabling Windows Developer Mode generally resolves that convenience-link permission issue.
+
+3. In this repository:
+
+```powershell
+swift --version
+swift test
+swift run -c release hexfrontier-sim --games 1000 --seed 1 --output simulation-results.json
+swift run -c release hexfrontier-sim --games 300 --seed 10001 --benchmark --output benchmark-results.json
+```
+
+`swift test` builds only cross-platform targets. It never attempts to import SpriteKit or compile the iOS application. A modern Swift 6 toolchain is recommended; the package declares Swift tools 5.9 and Swift 5 language compatibility. The same commands work on Linux with a supported Swift toolchain. A clean Docker alternative is `docker run --rm -v "${PWD}:/work" -w /work swift:6.0.3 swift test` with Docker Desktop configured for Linux containers.
+
+The simulator returns a failing process status if any game stalls or attempts an illegal action. Its JSON records every seed, difficulty configuration, winner, true final scores, action count, turn count, time, and failure. Failed games also save `failure-SEED.json`. No draw or action-cap result counts as a win. Use `--max-actions 20000` to set the safety cap.
+
+## macOS CI, without signing
+
+Push this repository to GitHub with Actions enabled. `.github/workflows/ci.yml` runs on every push and pull request and can also be run manually:
+
+- Linux: compile and run core XCTest, 1,000 full games, and a separate mixed-difficulty benchmark.
+- macOS 15: report the installed Xcode/SDK versions, run core XCTest, build an unsigned simulator app, choose an available iOS 17+ iPhone simulator, and run UI smoke tests.
+- Always upload available logs, `.xcresult` bundles, and simulation diagnostics. Xcode failures remain failing workflow steps; log piping uses `pipefail`.
+
+No signing team, certificate, provisioning profile, or Apple account is required for the simulator build. The workflow uses the runner's selected Xcode instead of guessing an installation path. It fails clearly if a suitable simulator runtime is absent. Review [GitHub's runner inventory](https://github.com/actions/runner-images) when changing runner labels.
+
+**Configuring a workflow is not evidence of a successful build.** No remote is configured in the initial workspace, and this implementation session cannot claim a GitHub run until one actually happens.
+
+## Open, build, and install on a Mac
+
+1. Install Xcode 16 or newer with an iOS simulator runtime; deployment target is iOS/iPadOS 17.
+2. Open **Hexfrontier.xcodeproj**, not just `Package.swift`.
+3. Select the **Hexfrontier** scheme and an iPhone/iPad simulator, then Run (⌘R).
+4. Run UI tests with ⌘U. Run package rules tests with `swift test` in Terminal.
+5. For a physical iPhone: set a unique bundle identifier and your development team in Signing & Capabilities, enable Developer Mode on the device, connect/pair it with Xcode, select it, and Run. Physical installation requires Apple's signing workflow on macOS.
+
+Command-line unsigned build:
+
+```sh
+xcodebuild -project Hexfrontier.xcodeproj -scheme Hexfrontier \
+  -configuration Debug -sdk iphonesimulator \
+  -destination 'generic/platform=iOS Simulator' \
+  CODE_SIGNING_ALLOWED=NO build
+```
+
+`python Scripts/generate_project.py` deterministically regenerates the project, shared scheme and app icon after adding source files. It is optional for opening the delivered project. No XcodeGen or CocoaPods installation is required.
+
+## Controls
+
+- Configure three or four players, individual rival difficulties, board mode, and an optional numeric seed.
+- Setup highlights legal settlement/road positions. Tap, then Confirm. Locations provides a textual alternative with adjacent terrain descriptions.
+- Roll dice, build, trade, use development cards, and end your turn from the command panel. Unaffordable or unavailable build choices are disabled.
+- Pinch to zoom, drag to pan, double-tap or press the target icon to reset the board.
+- Required discards, robber victims, development resources, and trade responses appear in the command panel.
+- Pause returns to the menu. Every accepted command is validated and atomically saved before it becomes visible. Continue resumes required decisions and bot turns.
+- The journal reveals public production and offers, but conceals drawn development cards and stolen resource identity. Opponent hands show counts only.
+
+## Architecture
+
+| Location | Responsibility |
+| --- | --- |
+| `Sources/HexfrontierCore/Models.swift` | Resources, cards, actions, phases, events, seeded random stream |
+| `Board.swift` | Axial hexes, integer corner lattice, adjacency, ports, token generation |
+| `GameState.swift` | Queries, legal action enumeration, invariants, scoring |
+| `GameEngine.swift` | Transactional command validation, state transitions, public events |
+| `LongestRoadCalculator.swift` | Edge-visited longest-trail search |
+| `AI.swift` | Redacted observations, difficulty policies, trading and bounded route/economic evaluation |
+| `Persistence.swift` | Versioned Codable format and atomic storage |
+| `Sources/HexfrontierSimulation` | Headless games and benchmark diagnostics |
+| `Hexfrontier/` | Native SwiftUI app, SpriteKit board, app coordinator, preferences/statistics |
+| `Tests/`, `HexfrontierUITests/` | Core XCTest and simulator smoke tests |
+
+## Current limits
+
+The app has not yet been accepted as production-ready. Device performance, UI layout, simulator behavior, and exhaustive rules coverage still require validation. Procedural artwork is original but is not final commissioned illustration. Player color selection, synthesized sound cues, and initial event animations are implemented; background music, a guided interactive tutorial, polished resource/card travel animations and exhaustive accessibility/UI coverage remain unfinished. Hard AI is bounded heuristic route/economic planning, not a fully tuned probabilistic opponent-model/Monte Carlo system. The 300-game benchmark supports an advantage over Easy, not a clear advantage over Medium. See the status document for details.
+
+Rule references: [official rules](https://www.catan.com/understand-catan/game-rules), [base-game FAQ](https://www.catan.com/faq/basegame). Hexfrontier is an independent implementation and uses no official branding, artwork, or copied rulebook prose.

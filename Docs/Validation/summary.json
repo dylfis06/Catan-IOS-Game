@@ -1,0 +1,61 @@
+{
+  "windows-games-1000.json": {
+    "games": 1000,
+    "completed": 1000,
+    "illegal_actions": 0,
+    "failures": [],
+    "average_turns": 68.282,
+    "average_score": 7.2821875,
+    "median_seconds": 0.11800193786621094,
+    "total_seconds": 134.0290756225586,
+    "wins": {
+      "easy": 206,
+      "medium": 338,
+      "hard": 456
+    }
+  },
+  "windows-benchmark-300.json": {
+    "games": 300,
+    "completed": 300,
+    "illegal_actions": 0,
+    "failures": [],
+    "average_turns": 63.156666666666666,
+    "average_score": 7.142222222222222,
+    "median_seconds": 0.07322502136230469,
+    "total_seconds": 1254.5293560028076,
+    "wins": {
+      "hard": 153,
+      "easy": 6,
+      "medium": 141
+    }
+  },
+  "xctest": {
+    "tests": 33,
+    "failures": 0
+  },
+  "toolchain": "Swift 6.4.2, x86_64-unknown-windows-msvc",
+  "ios_build": "NOT RUN: macOS Xcode unavailable",
+  "determinism": {
+    "matching_games": 1000,
+    "fields": [
+      "seed",
+      "configuration",
+      "winner",
+      "turns",
+      "actions",
+      "scores",
+      "failure"
+    ],
+    "wall_clock_excluded": true
+  },
+  "source_sha256": {
+    "Sources/HexfrontierCore/AI.swift": "f08b0a0c11c003ccd6814bc139053c543f466247f7507a79a85077d641af141c",
+    "Sources/HexfrontierCore/Board.swift": "8590e411227af7090aeb54195f4ba6a98c6ab5d458f0ac5dab2c1105dc296008",
+    "Sources/HexfrontierCore/GameEngine.swift": "e267ee7a9a5082ad51b3894858c1ead264429b7f18e52b0c7c5859bc76c55c5b",
+    "Sources/HexfrontierCore/GameState.swift": "83150600e1f98306bedf85b6743d920a57db6120b1a04be384b17de04c645f8c",
+    "Sources/HexfrontierCore/LongestRoadCalculator.swift": "1cbc89d954e9411dd17831e6673b90d05636903a76c637039ccec34de502cb3a",
+    "Sources/HexfrontierCore/Models.swift": "7edffdd2872afcef96121e627dd0cbef26b30b1600820f493214149f7bb8412a",
+    "Sources/HexfrontierCore/Persistence.swift": "9d6f4cda4a82051df54baf110f80556ec4a8abb44c2e6fd85cb328b996bd24cb",
+    "Sources/HexfrontierSimulation/main.swift": "8783d483e00f9796f4bcf71cad5ca9b555d8b855922bc1312cd65f17fa6cf675"
+  }
+}

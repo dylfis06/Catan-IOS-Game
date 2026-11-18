@@ -1,0 +1,5102 @@
+[
+  {
+    "actions" : 471,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      3,
+      6
+    ],
+    "seconds" : 0.16287994384765625,
+    "seed" : 10001,
+    "turns" : 63,
+    "winner" : 0
+  },
+  {
+    "actions" : 276,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      4,
+      10,
+      6
+    ],
+    "seconds" : 0.08183479309082031,
+    "seed" : 10002,
+    "turns" : 38,
+    "winner" : 1
+  },
+  {
+    "actions" : 632,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      6,
+      10,
+      9
+    ],
+    "seconds" : 0.29314613342285156,
+    "seed" : 10003,
+    "turns" : 84,
+    "winner" : 1
+  },
+  {
+    "actions" : 383,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      7,
+      10,
+      6
+    ],
+    "seconds" : 0.09951400756835938,
+    "seed" : 10004,
+    "turns" : 53,
+    "winner" : 1
+  },
+  {
+    "actions" : 367,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      4,
+      9
+    ],
+    "seconds" : 0.08362388610839844,
+    "seed" : 10005,
+    "turns" : 50,
+    "winner" : 0
+  },
+  {
+    "actions" : 641,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      7,
+      8,
+      10
+    ],
+    "seconds" : 0.20342636108398438,
+    "seed" : 10006,
+    "turns" : 87,
+    "winner" : 2
+  },
+  {
+    "actions" : 347,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      4,
+      5,
+      10
+    ],
+    "seconds" : 0.11332130432128906,
+    "seed" : 10007,
+    "turns" : 50,
+    "winner" : 2
+  },
+  {
+    "actions" : 513,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      6,
+      10,
+      7
+    ],
+    "seconds" : 0.16080474853515625,
+    "seed" : 10008,
+    "turns" : 62,
+    "winner" : 1
+  },
+  {
+    "actions" : 455,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      3,
+      7
+    ],
+    "seconds" : 0.14372634887695312,
+    "seed" : 10009,
+    "turns" : 63,
+    "winner" : 0
+  },
+  {
+    "actions" : 618,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      4,
+      6,
+      10
+    ],
+    "seconds" : 0.23782730102539062,
+    "seed" : 10010,
+    "turns" : 86,
+    "winner" : 2
+  },
+  {
+    "actions" : 625,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      6,
+      6,
+      10
+    ],
+    "seconds" : 0.18567276000976562,
+    "seed" : 10011,
+    "turns" : 83,
+    "winner" : 2
+  },
+  {
+    "actions" : 648,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      4,
+      7,
+      10
+    ],
+    "seconds" : 0.2896595001220703,
+    "seed" : 10012,
+    "turns" : 86,
+    "winner" : 2
+  },
+  {
+    "actions" : 344,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      3,
+      6
+    ],
+    "seconds" : 0.10381507873535156,
+    "seed" : 10013,
+    "turns" : 48,
+    "winner" : 0
+  },
+  {
+    "actions" : 459,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      7,
+      11,
+      8
+    ],
+    "seconds" : 0.19122695922851562,
+    "seed" : 10014,
+    "turns" : 65,
+    "winner" : 1
+  },
+  {
+    "actions" : 340,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      5,
+      6,
+      10
+    ],
+    "seconds" : 0.10359954833984375,
+    "seed" : 10015,
+    "turns" : 53,
+    "winner" : 2
+  },
+  {
+    "actions" : 353,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      3,
+      10,
+      5
+    ],
+    "seconds" : 0.07799530029296875,
+    "seed" : 10016,
+    "turns" : 49,
+    "winner" : 1
+  },
+  {
+    "actions" : 275,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      4,
+      2
+    ],
+    "seconds" : 0.03698921203613281,
+    "seed" : 10017,
+    "turns" : 40,
+    "winner" : 0
+  },
+  {
+    "actions" : 356,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      5,
+      4,
+      10
+    ],
+    "seconds" : 0.10354804992675781,
+    "seed" : 10018,
+    "turns" : 54,
+    "winner" : 2
+  },
+  {
+    "actions" : 303,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      11,
+      3,
+      6
+    ],
+    "seconds" : 0.07795333862304688,
+    "seed" : 10019,
+    "turns" : 41,
+    "winner" : 0
+  },
+  {
+    "actions" : 549,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      7,
+      7,
+      10
+    ],
+    "seconds" : 0.21114540100097656,
+    "seed" : 10020,
+    "turns" : 72,
+    "winner" : 2
+  },
+  {
+    "actions" : 500,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      6,
+      9
+    ],
+    "seconds" : 0.10940170288085938,
+    "seed" : 10021,
+    "turns" : 68,
+    "winner" : 0
+  },
+  {
+    "actions" : 634,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      7,
+      10,
+      4
+    ],
+    "seconds" : 0.35531044006347656,
+    "seed" : 10022,
+    "turns" : 86,
+    "winner" : 1
+  },
+  {
+    "actions" : 292,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      6,
+      4,
+      10
+    ],
+    "seconds" : 0.09362602233886719,
+    "seed" : 10023,
+    "turns" : 43,
+    "winner" : 2
+  },
+  {
+    "actions" : 456,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      5,
+      8,
+      10
+    ],
+    "seconds" : 0.09408187866210938,
+    "seed" : 10024,
+    "turns" : 66,
+    "winner" : 2
+  },
+  {
+    "actions" : 329,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      5,
+      7
+    ],
+    "seconds" : 0.07427978515625,
+    "seed" : 10025,
+    "turns" : 46,
+    "winner" : 0
+  },
+  {
+    "actions" : 460,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      8,
+      7
+    ],
+    "seconds" : 0.16558074951171875,
+    "seed" : 10026,
+    "turns" : 60,
+    "winner" : 0
+  },
+  {
+    "actions" : 307,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      4,
+      7
+    ],
+    "seconds" : 0.09168243408203125,
+    "seed" : 10027,
+    "turns" : 43,
+    "winner" : 0
+  },
+  {
+    "actions" : 512,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      3,
+      4,
+      10
+    ],
+    "seconds" : 0.18781280517578125,
+    "seed" : 10028,
+    "turns" : 68,
+    "winner" : 2
+  },
+  {
+    "actions" : 517,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      4,
+      9
+    ],
+    "seconds" : 0.08469772338867188,
+    "seed" : 10029,
+    "turns" : 71,
+    "winner" : 0
+  },
+  {
+    "actions" : 428,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      5,
+      10,
+      9
+    ],
+    "seconds" : 0.09288787841796875,
+    "seed" : 10030,
+    "turns" : 58,
+    "winner" : 1
+  },
+  {
+    "actions" : 346,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      4,
+      9
+    ],
+    "seconds" : 0.09640693664550781,
+    "seed" : 10031,
+    "turns" : 49,
+    "winner" : 0
+  },
+  {
+    "actions" : 393,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      6,
+      10,
+      3
+    ],
+    "seconds" : 0.10385322570800781,
+    "seed" : 10032,
+    "turns" : 57,
+    "winner" : 1
+  },
+  {
+    "actions" : 375,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      4,
+      4
+    ],
+    "seconds" : 0.10176467895507812,
+    "seed" : 10033,
+    "turns" : 57,
+    "winner" : 0
+  },
+  {
+    "actions" : 503,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      6,
+      9,
+      10
+    ],
+    "seconds" : 0.12047767639160156,
+    "seed" : 10034,
+    "turns" : 72,
+    "winner" : 2
+  },
+  {
+    "actions" : 324,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      6,
+      6,
+      10
+    ],
+    "seconds" : 0.08913993835449219,
+    "seed" : 10035,
+    "turns" : 44,
+    "winner" : 2
+  },
+  {
+    "actions" : 454,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      3,
+      8,
+      10
+    ],
+    "seconds" : 0.08965682983398438,
+    "seed" : 10036,
+    "turns" : 56,
+    "winner" : 2
+  },
+  {
+    "actions" : 404,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      4,
+      5
+    ],
+    "seconds" : 0.13428688049316406,
+    "seed" : 10037,
+    "turns" : 56,
+    "winner" : 0
+  },
+  {
+    "actions" : 702,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      5,
+      7,
+      10
+    ],
+    "seconds" : 0.2929401397705078,
+    "seed" : 10038,
+    "turns" : 97,
+    "winner" : 2
+  },
+  {
+    "actions" : 411,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      8,
+      5,
+      10
+    ],
+    "seconds" : 0.10041046142578125,
+    "seed" : 10039,
+    "turns" : 58,
+    "winner" : 2
+  },
+  {
+    "actions" : 457,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      4,
+      9,
+      10
+    ],
+    "seconds" : 0.09885597229003906,
+    "seed" : 10040,
+    "turns" : 62,
+    "winner" : 2
+  },
+  {
+    "actions" : 786,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      5,
+      8
+    ],
+    "seconds" : 0.32868385314941406,
+    "seed" : 10041,
+    "turns" : 105,
+    "winner" : 0
+  },
+  {
+    "actions" : 325,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      3,
+      3,
+      10
+    ],
+    "seconds" : 0.08303260803222656,
+    "seed" : 10042,
+    "turns" : 48,
+    "winner" : 2
+  },
+  {
+    "actions" : 616,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      5,
+      4,
+      10
+    ],
+    "seconds" : 0.26018333435058594,
+    "seed" : 10043,
+    "turns" : 85,
+    "winner" : 2
+  },
+  {
+    "actions" : 503,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      6,
+      10,
+      9
+    ],
+    "seconds" : 0.24118995666503906,
+    "seed" : 10044,
+    "turns" : 66,
+    "winner" : 1
+  },
+  {
+    "actions" : 606,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      8,
+      6,
+      10
+    ],
+    "seconds" : 0.1576557159423828,
+    "seed" : 10045,
+    "turns" : 82,
+    "winner" : 2
+  },
+  {
+    "actions" : 589,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      8,
+      10,
+      7
+    ],
+    "seconds" : 0.17502403259277344,
+    "seed" : 10046,
+    "turns" : 76,
+    "winner" : 1
+  },
+  {
+    "actions" : 223,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      3,
+      4,
+      10
+    ],
+    "seconds" : 0.028839111328125,
+    "seed" : 10047,
+    "turns" : 29,
+    "winner" : 2
+  },
+  {
+    "actions" : 440,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      3,
+      10,
+      3
+    ],
+    "seconds" : 0.10570716857910156,
+    "seed" : 10048,
+    "turns" : 64,
+    "winner" : 1
+  },
+  {
+    "actions" : 411,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      4,
+      8
+    ],
+    "seconds" : 0.12137413024902344,
+    "seed" : 10049,
+    "turns" : 55,
+    "winner" : 0
+  },
+  {
+    "actions" : 412,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      5,
+      6,
+      10
+    ],
+    "seconds" : 0.13267135620117188,
+    "seed" : 10050,
+    "turns" : 61,
+    "winner" : 2
+  },
+  {
+    "actions" : 482,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      4,
+      5
+    ],
+    "seconds" : 0.11971664428710938,
+    "seed" : 10051,
+    "turns" : 63,
+    "winner" : 0
+  },
+  {
+    "actions" : 421,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      4,
+      7,
+      10
+    ],
+    "seconds" : 0.12018203735351562,
+    "seed" : 10052,
+    "turns" : 57,
+    "winner" : 2
+  },
+  {
+    "actions" : 295,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      3,
+      5
+    ],
+    "seconds" : 0.07403945922851562,
+    "seed" : 10053,
+    "turns" : 40,
+    "winner" : 0
+  },
+  {
+    "actions" : 484,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      6,
+      9,
+      10
+    ],
+    "seconds" : 0.15482139587402344,
+    "seed" : 10054,
+    "turns" : 62,
+    "winner" : 2
+  },
+  {
+    "actions" : 536,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      9,
+      5,
+      11
+    ],
+    "seconds" : 0.17540359497070312,
+    "seed" : 10055,
+    "turns" : 75,
+    "winner" : 2
+  },
+  {
+    "actions" : 514,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      3,
+      10,
+      9
+    ],
+    "seconds" : 0.18157958984375,
+    "seed" : 10056,
+    "turns" : 76,
+    "winner" : 1
+  },
+  {
+    "actions" : 448,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      2,
+      5
+    ],
+    "seconds" : 0.11710166931152344,
+    "seed" : 10057,
+    "turns" : 59,
+    "winner" : 0
+  },
+  {
+    "actions" : 437,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      5,
+      10,
+      6
+    ],
+    "seconds" : 0.06802749633789062,
+    "seed" : 10058,
+    "turns" : 57,
+    "winner" : 1
+  },
+  {
+    "actions" : 553,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      6,
+      9,
+      10
+    ],
+    "seconds" : 0.12336158752441406,
+    "seed" : 10059,
+    "turns" : 76,
+    "winner" : 2
+  },
+  {
+    "actions" : 306,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      4,
+      10,
+      3
+    ],
+    "seconds" : 0.08288955688476562,
+    "seed" : 10060,
+    "turns" : 43,
+    "winner" : 1
+  },
+  {
+    "actions" : 435,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      8,
+      5,
+      10
+    ],
+    "seconds" : 0.14052963256835938,
+    "seed" : 10061,
+    "turns" : 58,
+    "winner" : 2
+  },
+  {
+    "actions" : 360,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      4,
+      10,
+      8
+    ],
+    "seconds" : 0.0812225341796875,
+    "seed" : 10062,
+    "turns" : 50,
+    "winner" : 1
+  },
+  {
+    "actions" : 603,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      8,
+      8
+    ],
+    "seconds" : 0.1292285919189453,
+    "seed" : 10063,
+    "turns" : 80,
+    "winner" : 0
+  },
+  {
+    "actions" : 678,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      2,
+      7,
+      10
+    ],
+    "seconds" : 0.19336891174316406,
+    "seed" : 10064,
+    "turns" : 96,
+    "winner" : 2
+  },
+  {
+    "actions" : 379,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      3,
+      9
+    ],
+    "seconds" : 0.11922073364257812,
+    "seed" : 10065,
+    "turns" : 54,
+    "winner" : 0
+  },
+  {
+    "actions" : 315,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      3,
+      11,
+      6
+    ],
+    "seconds" : 0.06441688537597656,
+    "seed" : 10066,
+    "turns" : 47,
+    "winner" : 1
+  },
+  {
+    "actions" : 323,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      7,
+      5,
+      10
+    ],
+    "seconds" : 0.05916023254394531,
+    "seed" : 10067,
+    "turns" : 48,
+    "winner" : 2
+  },
+  {
+    "actions" : 500,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      9,
+      9
+    ],
+    "seconds" : 0.10080528259277344,
+    "seed" : 10068,
+    "turns" : 69,
+    "winner" : 0
+  },
+  {
+    "actions" : 511,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      7,
+      4,
+      10
+    ],
+    "seconds" : 0.10191726684570312,
+    "seed" : 10069,
+    "turns" : 71,
+    "winner" : 2
+  },
+  {
+    "actions" : 486,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      6,
+      10,
+      8
+    ],
+    "seconds" : 0.08691978454589844,
+    "seed" : 10070,
+    "turns" : 63,
+    "winner" : 1
+  },
+  {
+    "actions" : 590,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      4,
+      7,
+      10
+    ],
+    "seconds" : 1228.7384643554688,
+    "seed" : 10071,
+    "turns" : 80,
+    "winner" : 2
+  },
+  {
+    "actions" : 285,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      4,
+      7,
+      10
+    ],
+    "seconds" : 0.1855602264404297,
+    "seed" : 10072,
+    "turns" : 44,
+    "winner" : 2
+  },
+  {
+    "actions" : 404,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      5,
+      6
+    ],
+    "seconds" : 0.34978675842285156,
+    "seed" : 10073,
+    "turns" : 54,
+    "winner" : 0
+  },
+  {
+    "actions" : 479,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      5,
+      9,
+      10
+    ],
+    "seconds" : 0.25693321228027344,
+    "seed" : 10074,
+    "turns" : 69,
+    "winner" : 2
+  },
+  {
+    "actions" : 424,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      2,
+      8
+    ],
+    "seconds" : 0.07291221618652344,
+    "seed" : 10075,
+    "turns" : 55,
+    "winner" : 0
+  },
+  {
+    "actions" : 453,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      4,
+      9,
+      10
+    ],
+    "seconds" : 0.11064720153808594,
+    "seed" : 10076,
+    "turns" : 65,
+    "winner" : 2
+  },
+  {
+    "actions" : 543,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      8,
+      7,
+      10
+    ],
+    "seconds" : 0.11494636535644531,
+    "seed" : 10077,
+    "turns" : 73,
+    "winner" : 2
+  },
+  {
+    "actions" : 355,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      3,
+      5,
+      10
+    ],
+    "seconds" : 0.059757232666015625,
+    "seed" : 10078,
+    "turns" : 48,
+    "winner" : 2
+  },
+  {
+    "actions" : 396,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      3,
+      7
+    ],
+    "seconds" : 0.07467269897460938,
+    "seed" : 10079,
+    "turns" : 53,
+    "winner" : 0
+  },
+  {
+    "actions" : 361,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      3,
+      6,
+      10
+    ],
+    "seconds" : 0.07323265075683594,
+    "seed" : 10080,
+    "turns" : 50,
+    "winner" : 2
+  },
+  {
+    "actions" : 249,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      2,
+      4
+    ],
+    "seconds" : 0.045475006103515625,
+    "seed" : 10081,
+    "turns" : 40,
+    "winner" : 0
+  },
+  {
+    "actions" : 882,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      3,
+      7,
+      10
+    ],
+    "seconds" : 0.25489044189453125,
+    "seed" : 10082,
+    "turns" : 122,
+    "winner" : 2
+  },
+  {
+    "actions" : 464,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      3,
+      8
+    ],
+    "seconds" : 0.08609962463378906,
+    "seed" : 10083,
+    "turns" : 63,
+    "winner" : 0
+  },
+  {
+    "actions" : 527,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      4,
+      6,
+      10
+    ],
+    "seconds" : 0.07560539245605469,
+    "seed" : 10084,
+    "turns" : 68,
+    "winner" : 2
+  },
+  {
+    "actions" : 488,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      7,
+      4,
+      10
+    ],
+    "seconds" : 0.11193466186523438,
+    "seed" : 10085,
+    "turns" : 68,
+    "winner" : 2
+  },
+  {
+    "actions" : 496,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      6,
+      6,
+      10
+    ],
+    "seconds" : 0.08101654052734375,
+    "seed" : 10086,
+    "turns" : 68,
+    "winner" : 2
+  },
+  {
+    "actions" : 406,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      5,
+      5,
+      10
+    ],
+    "seconds" : 0.08094596862792969,
+    "seed" : 10087,
+    "turns" : 56,
+    "winner" : 2
+  },
+  {
+    "actions" : 394,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      5,
+      7,
+      10
+    ],
+    "seconds" : 0.07321739196777344,
+    "seed" : 10088,
+    "turns" : 54,
+    "winner" : 2
+  },
+  {
+    "actions" : 343,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      7,
+      4,
+      10
+    ],
+    "seconds" : 0.05754280090332031,
+    "seed" : 10089,
+    "turns" : 48,
+    "winner" : 2
+  },
+  {
+    "actions" : 548,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      2,
+      7,
+      10
+    ],
+    "seconds" : 0.11798477172851562,
+    "seed" : 10090,
+    "turns" : 75,
+    "winner" : 2
+  },
+  {
+    "actions" : 455,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      5,
+      6
+    ],
+    "seconds" : 0.079803466796875,
+    "seed" : 10091,
+    "turns" : 63,
+    "winner" : 0
+  },
+  {
+    "actions" : 499,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      4,
+      10,
+      8
+    ],
+    "seconds" : 0.08577156066894531,
+    "seed" : 10092,
+    "turns" : 69,
+    "winner" : 1
+  },
+  {
+    "actions" : 329,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      4,
+      4
+    ],
+    "seconds" : 0.058132171630859375,
+    "seed" : 10093,
+    "turns" : 49,
+    "winner" : 0
+  },
+  {
+    "actions" : 626,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      7,
+      10,
+      5
+    ],
+    "seconds" : 0.10009002685546875,
+    "seed" : 10094,
+    "turns" : 84,
+    "winner" : 1
+  },
+  {
+    "actions" : 532,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      4,
+      9
+    ],
+    "seconds" : 0.09215927124023438,
+    "seed" : 10095,
+    "turns" : 72,
+    "winner" : 0
+  },
+  {
+    "actions" : 396,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      2,
+      10,
+      5
+    ],
+    "seconds" : 0.0482635498046875,
+    "seed" : 10096,
+    "turns" : 50,
+    "winner" : 1
+  },
+  {
+    "actions" : 464,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      7,
+      5,
+      11
+    ],
+    "seconds" : 0.07482719421386719,
+    "seed" : 10097,
+    "turns" : 61,
+    "winner" : 2
+  },
+  {
+    "actions" : 449,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      6,
+      10,
+      9
+    ],
+    "seconds" : 0.10415077209472656,
+    "seed" : 10098,
+    "turns" : 68,
+    "winner" : 1
+  },
+  {
+    "actions" : 355,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      5,
+      9
+    ],
+    "seconds" : 0.08827781677246094,
+    "seed" : 10099,
+    "turns" : 48,
+    "winner" : 0
+  },
+  {
+    "actions" : 384,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      6,
+      5,
+      10
+    ],
+    "seconds" : 0.08012008666992188,
+    "seed" : 10100,
+    "turns" : 55,
+    "winner" : 2
+  },
+  {
+    "actions" : 420,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      8,
+      4,
+      10
+    ],
+    "seconds" : 0.07290267944335938,
+    "seed" : 10101,
+    "turns" : 55,
+    "winner" : 2
+  },
+  {
+    "actions" : 314,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      5,
+      10,
+      4
+    ],
+    "seconds" : 0.051418304443359375,
+    "seed" : 10102,
+    "turns" : 46,
+    "winner" : 1
+  },
+  {
+    "actions" : 413,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      9,
+      7,
+      10
+    ],
+    "seconds" : 0.06964874267578125,
+    "seed" : 10103,
+    "turns" : 57,
+    "winner" : 2
+  },
+  {
+    "actions" : 605,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      8,
+      6,
+      10
+    ],
+    "seconds" : 0.14165878295898438,
+    "seed" : 10104,
+    "turns" : 79,
+    "winner" : 2
+  },
+  {
+    "actions" : 671,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      8,
+      4,
+      11
+    ],
+    "seconds" : 0.16630935668945312,
+    "seed" : 10105,
+    "turns" : 90,
+    "winner" : 2
+  },
+  {
+    "actions" : 441,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      3,
+      7,
+      10
+    ],
+    "seconds" : 0.0653839111328125,
+    "seed" : 10106,
+    "turns" : 66,
+    "winner" : 2
+  },
+  {
+    "actions" : 253,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      6,
+      3,
+      10
+    ],
+    "seconds" : 0.04258537292480469,
+    "seed" : 10107,
+    "turns" : 37,
+    "winner" : 2
+  },
+  {
+    "actions" : 478,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      5,
+      9,
+      10
+    ],
+    "seconds" : 0.10656929016113281,
+    "seed" : 10108,
+    "turns" : 72,
+    "winner" : 2
+  },
+  {
+    "actions" : 440,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      6,
+      4,
+      10
+    ],
+    "seconds" : 0.08457183837890625,
+    "seed" : 10109,
+    "turns" : 59,
+    "winner" : 2
+  },
+  {
+    "actions" : 526,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      6,
+      10,
+      6
+    ],
+    "seconds" : 0.11211013793945312,
+    "seed" : 10110,
+    "turns" : 71,
+    "winner" : 1
+  },
+  {
+    "actions" : 326,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      6,
+      3,
+      10
+    ],
+    "seconds" : 0.073516845703125,
+    "seed" : 10111,
+    "turns" : 48,
+    "winner" : 2
+  },
+  {
+    "actions" : 497,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      5,
+      6,
+      11
+    ],
+    "seconds" : 0.08379364013671875,
+    "seed" : 10112,
+    "turns" : 63,
+    "winner" : 2
+  },
+  {
+    "actions" : 414,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      3,
+      6
+    ],
+    "seconds" : 0.06318473815917969,
+    "seed" : 10113,
+    "turns" : 56,
+    "winner" : 0
+  },
+  {
+    "actions" : 416,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      4,
+      7,
+      10
+    ],
+    "seconds" : 0.07642555236816406,
+    "seed" : 10114,
+    "turns" : 54,
+    "winner" : 2
+  },
+  {
+    "actions" : 668,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      4,
+      9
+    ],
+    "seconds" : 0.13013458251953125,
+    "seed" : 10115,
+    "turns" : 92,
+    "winner" : 0
+  },
+  {
+    "actions" : 612,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      6,
+      8,
+      10
+    ],
+    "seconds" : 0.13153457641601562,
+    "seed" : 10116,
+    "turns" : 80,
+    "winner" : 2
+  },
+  {
+    "actions" : 209,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      2,
+      3
+    ],
+    "seconds" : 0.0406494140625,
+    "seed" : 10117,
+    "turns" : 30,
+    "winner" : 0
+  },
+  {
+    "actions" : 533,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      3,
+      4,
+      10
+    ],
+    "seconds" : 0.22601890563964844,
+    "seed" : 10118,
+    "turns" : 69,
+    "winner" : 2
+  },
+  {
+    "actions" : 412,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      5,
+      7
+    ],
+    "seconds" : 0.0843353271484375,
+    "seed" : 10119,
+    "turns" : 55,
+    "winner" : 0
+  },
+  {
+    "actions" : 440,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      4,
+      9,
+      10
+    ],
+    "seconds" : 0.09642601013183594,
+    "seed" : 10120,
+    "turns" : 67,
+    "winner" : 2
+  },
+  {
+    "actions" : 272,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      4,
+      6
+    ],
+    "seconds" : 0.0374298095703125,
+    "seed" : 10121,
+    "turns" : 37,
+    "winner" : 0
+  },
+  {
+    "actions" : 563,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      5,
+      11,
+      5
+    ],
+    "seconds" : 0.106231689453125,
+    "seed" : 10122,
+    "turns" : 78,
+    "winner" : 1
+  },
+  {
+    "actions" : 608,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      3,
+      8
+    ],
+    "seconds" : 0.2686939239501953,
+    "seed" : 10123,
+    "turns" : 89,
+    "winner" : 0
+  },
+  {
+    "actions" : 443,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      6,
+      7,
+      10
+    ],
+    "seconds" : 0.16811752319335938,
+    "seed" : 10124,
+    "turns" : 67,
+    "winner" : 2
+  },
+  {
+    "actions" : 615,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      9,
+      6,
+      10
+    ],
+    "seconds" : 0.239990234375,
+    "seed" : 10125,
+    "turns" : 82,
+    "winner" : 2
+  },
+  {
+    "actions" : 375,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      4,
+      8,
+      10
+    ],
+    "seconds" : 0.09034538269042969,
+    "seed" : 10126,
+    "turns" : 54,
+    "winner" : 2
+  },
+  {
+    "actions" : 468,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      11,
+      2,
+      5
+    ],
+    "seconds" : 0.07655525207519531,
+    "seed" : 10127,
+    "turns" : 62,
+    "winner" : 0
+  },
+  {
+    "actions" : 364,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      4,
+      10,
+      9
+    ],
+    "seconds" : 0.05550384521484375,
+    "seed" : 10128,
+    "turns" : 50,
+    "winner" : 1
+  },
+  {
+    "actions" : 311,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      4,
+      8
+    ],
+    "seconds" : 0.05934715270996094,
+    "seed" : 10129,
+    "turns" : 43,
+    "winner" : 0
+  },
+  {
+    "actions" : 405,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      5,
+      10,
+      5
+    ],
+    "seconds" : 0.05676078796386719,
+    "seed" : 10130,
+    "turns" : 56,
+    "winner" : 1
+  },
+  {
+    "actions" : 492,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      3,
+      6
+    ],
+    "seconds" : 0.06685447692871094,
+    "seed" : 10131,
+    "turns" : 68,
+    "winner" : 0
+  },
+  {
+    "actions" : 683,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      8,
+      9,
+      10
+    ],
+    "seconds" : 0.07378005981445312,
+    "seed" : 10132,
+    "turns" : 84,
+    "winner" : 2
+  },
+  {
+    "actions" : 323,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      11,
+      7,
+      5
+    ],
+    "seconds" : 0.03513336181640625,
+    "seed" : 10133,
+    "turns" : 44,
+    "winner" : 0
+  },
+  {
+    "actions" : 365,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      5,
+      9,
+      10
+    ],
+    "seconds" : 0.059803009033203125,
+    "seed" : 10134,
+    "turns" : 50,
+    "winner" : 2
+  },
+  {
+    "actions" : 258,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      3,
+      3
+    ],
+    "seconds" : 0.01877593994140625,
+    "seed" : 10135,
+    "turns" : 39,
+    "winner" : 0
+  },
+  {
+    "actions" : 644,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      7,
+      9
+    ],
+    "seconds" : 0.070770263671875,
+    "seed" : 10136,
+    "turns" : 88,
+    "winner" : 0
+  },
+  {
+    "actions" : 714,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      7,
+      9
+    ],
+    "seconds" : 0.1374225616455078,
+    "seed" : 10137,
+    "turns" : 91,
+    "winner" : 0
+  },
+  {
+    "actions" : 354,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      5,
+      5,
+      10
+    ],
+    "seconds" : 0.04045867919921875,
+    "seed" : 10138,
+    "turns" : 47,
+    "winner" : 2
+  },
+  {
+    "actions" : 382,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      6,
+      4
+    ],
+    "seconds" : 0.05707359313964844,
+    "seed" : 10139,
+    "turns" : 54,
+    "winner" : 0
+  },
+  {
+    "actions" : 579,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      6,
+      7,
+      10
+    ],
+    "seconds" : 0.08113479614257812,
+    "seed" : 10140,
+    "turns" : 81,
+    "winner" : 2
+  },
+  {
+    "actions" : 495,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      8,
+      5
+    ],
+    "seconds" : 0.0559234619140625,
+    "seed" : 10141,
+    "turns" : 70,
+    "winner" : 0
+  },
+  {
+    "actions" : 428,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      7,
+      3,
+      10
+    ],
+    "seconds" : 0.07711410522460938,
+    "seed" : 10142,
+    "turns" : 59,
+    "winner" : 2
+  },
+  {
+    "actions" : 512,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      5,
+      8
+    ],
+    "seconds" : 0.07106971740722656,
+    "seed" : 10143,
+    "turns" : 71,
+    "winner" : 0
+  },
+  {
+    "actions" : 563,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      6,
+      9,
+      10
+    ],
+    "seconds" : 0.14826583862304688,
+    "seed" : 10144,
+    "turns" : 82,
+    "winner" : 2
+  },
+  {
+    "actions" : 300,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      4,
+      5
+    ],
+    "seconds" : 0.043910980224609375,
+    "seed" : 10145,
+    "turns" : 43,
+    "winner" : 0
+  },
+  {
+    "actions" : 559,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      2,
+      7,
+      11
+    ],
+    "seconds" : 0.10333442687988281,
+    "seed" : 10146,
+    "turns" : 74,
+    "winner" : 2
+  },
+  {
+    "actions" : 620,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      9,
+      3,
+      10
+    ],
+    "seconds" : 0.09404754638671875,
+    "seed" : 10147,
+    "turns" : 83,
+    "winner" : 2
+  },
+  {
+    "actions" : 387,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      6,
+      10,
+      9
+    ],
+    "seconds" : 0.03993797302246094,
+    "seed" : 10148,
+    "turns" : 53,
+    "winner" : 1
+  },
+  {
+    "actions" : 357,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      6,
+      5,
+      10
+    ],
+    "seconds" : 0.03750419616699219,
+    "seed" : 10149,
+    "turns" : 49,
+    "winner" : 2
+  },
+  {
+    "actions" : 309,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      5,
+      4,
+      10
+    ],
+    "seconds" : 0.026655197143554688,
+    "seed" : 10150,
+    "turns" : 41,
+    "winner" : 2
+  },
+  {
+    "actions" : 381,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      6,
+      2,
+      10
+    ],
+    "seconds" : 0.03456878662109375,
+    "seed" : 10151,
+    "turns" : 50,
+    "winner" : 2
+  },
+  {
+    "actions" : 344,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      3,
+      10,
+      9
+    ],
+    "seconds" : 0.03538322448730469,
+    "seed" : 10152,
+    "turns" : 45,
+    "winner" : 1
+  },
+  {
+    "actions" : 660,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      7,
+      6,
+      10
+    ],
+    "seconds" : 0.0913848876953125,
+    "seed" : 10153,
+    "turns" : 85,
+    "winner" : 2
+  },
+  {
+    "actions" : 590,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      5,
+      9,
+      10
+    ],
+    "seconds" : 0.08499526977539062,
+    "seed" : 10154,
+    "turns" : 79,
+    "winner" : 2
+  },
+  {
+    "actions" : 372,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      2,
+      2
+    ],
+    "seconds" : 0.04092979431152344,
+    "seed" : 10155,
+    "turns" : 56,
+    "winner" : 0
+  },
+  {
+    "actions" : 376,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      7,
+      5,
+      10
+    ],
+    "seconds" : 0.0330657958984375,
+    "seed" : 10156,
+    "turns" : 51,
+    "winner" : 2
+  },
+  {
+    "actions" : 359,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      4,
+      6
+    ],
+    "seconds" : 0.0322113037109375,
+    "seed" : 10157,
+    "turns" : 52,
+    "winner" : 0
+  },
+  {
+    "actions" : 545,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      4,
+      10,
+      7
+    ],
+    "seconds" : 0.06172370910644531,
+    "seed" : 10158,
+    "turns" : 81,
+    "winner" : 1
+  },
+  {
+    "actions" : 328,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      7,
+      5,
+      10
+    ],
+    "seconds" : 0.03555488586425781,
+    "seed" : 10159,
+    "turns" : 45,
+    "winner" : 2
+  },
+  {
+    "actions" : 450,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      5,
+      10,
+      9
+    ],
+    "seconds" : 0.06227874755859375,
+    "seed" : 10160,
+    "turns" : 64,
+    "winner" : 1
+  },
+  {
+    "actions" : 615,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      9,
+      5,
+      10
+    ],
+    "seconds" : 0.08749580383300781,
+    "seed" : 10161,
+    "turns" : 90,
+    "winner" : 2
+  },
+  {
+    "actions" : 385,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      3,
+      10,
+      8
+    ],
+    "seconds" : 0.03203582763671875,
+    "seed" : 10162,
+    "turns" : 55,
+    "winner" : 1
+  },
+  {
+    "actions" : 578,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      7,
+      8
+    ],
+    "seconds" : 0.073883056640625,
+    "seed" : 10163,
+    "turns" : 79,
+    "winner" : 0
+  },
+  {
+    "actions" : 523,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      6,
+      8,
+      10
+    ],
+    "seconds" : 0.06813430786132812,
+    "seed" : 10164,
+    "turns" : 68,
+    "winner" : 2
+  },
+  {
+    "actions" : 402,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      5,
+      5
+    ],
+    "seconds" : 0.04334068298339844,
+    "seed" : 10165,
+    "turns" : 55,
+    "winner" : 0
+  },
+  {
+    "actions" : 422,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      7,
+      10,
+      4
+    ],
+    "seconds" : 0.038928985595703125,
+    "seed" : 10166,
+    "turns" : 58,
+    "winner" : 1
+  },
+  {
+    "actions" : 307,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      3,
+      5
+    ],
+    "seconds" : 0.03876304626464844,
+    "seed" : 10167,
+    "turns" : 39,
+    "winner" : 0
+  },
+  {
+    "actions" : 513,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      4,
+      11,
+      6
+    ],
+    "seconds" : 0.055450439453125,
+    "seed" : 10168,
+    "turns" : 70,
+    "winner" : 1
+  },
+  {
+    "actions" : 426,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      11,
+      5,
+      5
+    ],
+    "seconds" : 0.07669830322265625,
+    "seed" : 10169,
+    "turns" : 58,
+    "winner" : 0
+  },
+  {
+    "actions" : 466,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      4,
+      10,
+      7
+    ],
+    "seconds" : 0.054149627685546875,
+    "seed" : 10170,
+    "turns" : 61,
+    "winner" : 1
+  },
+  {
+    "actions" : 311,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      4,
+      4
+    ],
+    "seconds" : 0.034755706787109375,
+    "seed" : 10171,
+    "turns" : 43,
+    "winner" : 0
+  },
+  {
+    "actions" : 655,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      8,
+      6
+    ],
+    "seconds" : 0.10715866088867188,
+    "seed" : 10172,
+    "turns" : 93,
+    "winner" : 0
+  },
+  {
+    "actions" : 447,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      4,
+      4
+    ],
+    "seconds" : 0.039516448974609375,
+    "seed" : 10173,
+    "turns" : 59,
+    "winner" : 0
+  },
+  {
+    "actions" : 638,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      8,
+      9,
+      10
+    ],
+    "seconds" : 0.10485458374023438,
+    "seed" : 10174,
+    "turns" : 84,
+    "winner" : 2
+  },
+  {
+    "actions" : 406,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      4,
+      7
+    ],
+    "seconds" : 0.05127525329589844,
+    "seed" : 10175,
+    "turns" : 56,
+    "winner" : 0
+  },
+  {
+    "actions" : 285,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      3,
+      6,
+      10
+    ],
+    "seconds" : 0.025854110717773438,
+    "seed" : 10176,
+    "turns" : 40,
+    "winner" : 2
+  },
+  {
+    "actions" : 414,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      5,
+      5
+    ],
+    "seconds" : 0.09535408020019531,
+    "seed" : 10177,
+    "turns" : 55,
+    "winner" : 0
+  },
+  {
+    "actions" : 435,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      4,
+      10,
+      5
+    ],
+    "seconds" : 0.08453559875488281,
+    "seed" : 10178,
+    "turns" : 62,
+    "winner" : 1
+  },
+  {
+    "actions" : 560,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      3,
+      4
+    ],
+    "seconds" : 0.07578277587890625,
+    "seed" : 10179,
+    "turns" : 75,
+    "winner" : 0
+  },
+  {
+    "actions" : 540,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      7,
+      9,
+      10
+    ],
+    "seconds" : 0.06487083435058594,
+    "seed" : 10180,
+    "turns" : 69,
+    "winner" : 2
+  },
+  {
+    "actions" : 368,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      4,
+      5,
+      10
+    ],
+    "seconds" : 0.044704437255859375,
+    "seed" : 10181,
+    "turns" : 52,
+    "winner" : 2
+  },
+  {
+    "actions" : 468,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      6,
+      10,
+      8
+    ],
+    "seconds" : 0.10259819030761719,
+    "seed" : 10182,
+    "turns" : 60,
+    "winner" : 1
+  },
+  {
+    "actions" : 529,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      3,
+      8
+    ],
+    "seconds" : 0.06108665466308594,
+    "seed" : 10183,
+    "turns" : 72,
+    "winner" : 0
+  },
+  {
+    "actions" : 486,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      5,
+      6,
+      10
+    ],
+    "seconds" : 0.072509765625,
+    "seed" : 10184,
+    "turns" : 69,
+    "winner" : 2
+  },
+  {
+    "actions" : 473,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      7,
+      5,
+      10
+    ],
+    "seconds" : 0.06096649169921875,
+    "seed" : 10185,
+    "turns" : 62,
+    "winner" : 2
+  },
+  {
+    "actions" : 789,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      8,
+      10,
+      5
+    ],
+    "seconds" : 0.19843292236328125,
+    "seed" : 10186,
+    "turns" : 105,
+    "winner" : 1
+  },
+  {
+    "actions" : 422,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      4,
+      6
+    ],
+    "seconds" : 0.04614448547363281,
+    "seed" : 10187,
+    "turns" : 61,
+    "winner" : 0
+  },
+  {
+    "actions" : 418,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      5,
+      10,
+      8
+    ],
+    "seconds" : 0.07373237609863281,
+    "seed" : 10188,
+    "turns" : 57,
+    "winner" : 1
+  },
+  {
+    "actions" : 461,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      2,
+      4
+    ],
+    "seconds" : 0.08210563659667969,
+    "seed" : 10189,
+    "turns" : 64,
+    "winner" : 0
+  },
+  {
+    "actions" : 480,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      4,
+      5,
+      10
+    ],
+    "seconds" : 0.05894279479980469,
+    "seed" : 10190,
+    "turns" : 62,
+    "winner" : 2
+  },
+  {
+    "actions" : 643,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      7,
+      5,
+      10
+    ],
+    "seconds" : 0.10569190979003906,
+    "seed" : 10191,
+    "turns" : 89,
+    "winner" : 2
+  },
+  {
+    "actions" : 350,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      5,
+      10,
+      5
+    ],
+    "seconds" : 0.04741668701171875,
+    "seed" : 10192,
+    "turns" : 46,
+    "winner" : 1
+  },
+  {
+    "actions" : 509,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      9,
+      6,
+      10
+    ],
+    "seconds" : 0.05323600769042969,
+    "seed" : 10193,
+    "turns" : 69,
+    "winner" : 2
+  },
+  {
+    "actions" : 384,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      7,
+      8,
+      10
+    ],
+    "seconds" : 0.05846595764160156,
+    "seed" : 10194,
+    "turns" : 55,
+    "winner" : 2
+  },
+  {
+    "actions" : 530,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      4,
+      3,
+      10
+    ],
+    "seconds" : 0.08679008483886719,
+    "seed" : 10195,
+    "turns" : 72,
+    "winner" : 2
+  },
+  {
+    "actions" : 403,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      5,
+      10,
+      6
+    ],
+    "seconds" : 0.07286262512207031,
+    "seed" : 10196,
+    "turns" : 55,
+    "winner" : 1
+  },
+  {
+    "actions" : 520,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      5,
+      6,
+      10
+    ],
+    "seconds" : 0.06729888916015625,
+    "seed" : 10197,
+    "turns" : 73,
+    "winner" : 2
+  },
+  {
+    "actions" : 452,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      6,
+      9,
+      10
+    ],
+    "seconds" : 0.07549285888671875,
+    "seed" : 10198,
+    "turns" : 66,
+    "winner" : 2
+  },
+  {
+    "actions" : 358,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      4,
+      6
+    ],
+    "seconds" : 0.03788185119628906,
+    "seed" : 10199,
+    "turns" : 50,
+    "winner" : 0
+  },
+  {
+    "actions" : 469,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      3,
+      10,
+      8
+    ],
+    "seconds" : 0.07576179504394531,
+    "seed" : 10200,
+    "turns" : 62,
+    "winner" : 1
+  },
+  {
+    "actions" : 425,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      5,
+      9
+    ],
+    "seconds" : 0.05861663818359375,
+    "seed" : 10201,
+    "turns" : 58,
+    "winner" : 0
+  },
+  {
+    "actions" : 604,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      6,
+      7,
+      10
+    ],
+    "seconds" : 0.059131622314453125,
+    "seed" : 10202,
+    "turns" : 87,
+    "winner" : 2
+  },
+  {
+    "actions" : 367,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      6,
+      2,
+      10
+    ],
+    "seconds" : 0.03497886657714844,
+    "seed" : 10203,
+    "turns" : 51,
+    "winner" : 2
+  },
+  {
+    "actions" : 454,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      4,
+      10,
+      8
+    ],
+    "seconds" : 0.043010711669921875,
+    "seed" : 10204,
+    "turns" : 61,
+    "winner" : 1
+  },
+  {
+    "actions" : 561,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      6,
+      9
+    ],
+    "seconds" : 0.118133544921875,
+    "seed" : 10205,
+    "turns" : 73,
+    "winner" : 0
+  },
+  {
+    "actions" : 320,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      3,
+      10,
+      8
+    ],
+    "seconds" : 0.057216644287109375,
+    "seed" : 10206,
+    "turns" : 44,
+    "winner" : 1
+  },
+  {
+    "actions" : 437,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      9,
+      3,
+      10
+    ],
+    "seconds" : 0.06106376647949219,
+    "seed" : 10207,
+    "turns" : 61,
+    "winner" : 2
+  },
+  {
+    "actions" : 486,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      6,
+      9,
+      10
+    ],
+    "seconds" : 0.07725715637207031,
+    "seed" : 10208,
+    "turns" : 69,
+    "winner" : 2
+  },
+  {
+    "actions" : 589,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      7,
+      6,
+      10
+    ],
+    "seconds" : 0.06856536865234375,
+    "seed" : 10209,
+    "turns" : 76,
+    "winner" : 2
+  },
+  {
+    "actions" : 372,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      3,
+      11,
+      4
+    ],
+    "seconds" : 0.030454635620117188,
+    "seed" : 10210,
+    "turns" : 52,
+    "winner" : 1
+  },
+  {
+    "actions" : 664,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      6,
+      7
+    ],
+    "seconds" : 0.08838462829589844,
+    "seed" : 10211,
+    "turns" : 94,
+    "winner" : 0
+  },
+  {
+    "actions" : 372,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      4,
+      11,
+      7
+    ],
+    "seconds" : 0.04441642761230469,
+    "seed" : 10212,
+    "turns" : 50,
+    "winner" : 1
+  },
+  {
+    "actions" : 417,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      4,
+      6
+    ],
+    "seconds" : 0.031986236572265625,
+    "seed" : 10213,
+    "turns" : 63,
+    "winner" : 0
+  },
+  {
+    "actions" : 583,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      6,
+      11,
+      8
+    ],
+    "seconds" : 0.07139968872070312,
+    "seed" : 10214,
+    "turns" : 77,
+    "winner" : 1
+  },
+  {
+    "actions" : 552,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      7,
+      7,
+      10
+    ],
+    "seconds" : 0.061847686767578125,
+    "seed" : 10215,
+    "turns" : 73,
+    "winner" : 2
+  },
+  {
+    "actions" : 690,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      7,
+      10,
+      9
+    ],
+    "seconds" : 0.11789131164550781,
+    "seed" : 10216,
+    "turns" : 92,
+    "winner" : 1
+  },
+  {
+    "actions" : 436,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      3,
+      6
+    ],
+    "seconds" : 0.072601318359375,
+    "seed" : 10217,
+    "turns" : 64,
+    "winner" : 0
+  },
+  {
+    "actions" : 300,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      2,
+      10,
+      6
+    ],
+    "seconds" : 0.04099082946777344,
+    "seed" : 10218,
+    "turns" : 43,
+    "winner" : 1
+  },
+  {
+    "actions" : 398,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      8,
+      5,
+      10
+    ],
+    "seconds" : 0.06275367736816406,
+    "seed" : 10219,
+    "turns" : 55,
+    "winner" : 2
+  },
+  {
+    "actions" : 588,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      5,
+      6,
+      10
+    ],
+    "seconds" : 0.047374725341796875,
+    "seed" : 10220,
+    "turns" : 74,
+    "winner" : 2
+  },
+  {
+    "actions" : 375,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      3,
+      5
+    ],
+    "seconds" : 0.044162750244140625,
+    "seed" : 10221,
+    "turns" : 51,
+    "winner" : 0
+  },
+  {
+    "actions" : 393,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      4,
+      9,
+      10
+    ],
+    "seconds" : 0.04469871520996094,
+    "seed" : 10222,
+    "turns" : 51,
+    "winner" : 2
+  },
+  {
+    "actions" : 516,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      9,
+      5,
+      10
+    ],
+    "seconds" : 0.06364822387695312,
+    "seed" : 10223,
+    "turns" : 70,
+    "winner" : 2
+  },
+  {
+    "actions" : 390,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      5,
+      10,
+      6
+    ],
+    "seconds" : 0.03454017639160156,
+    "seed" : 10224,
+    "turns" : 56,
+    "winner" : 1
+  },
+  {
+    "actions" : 577,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      4,
+      8
+    ],
+    "seconds" : 0.047237396240234375,
+    "seed" : 10225,
+    "turns" : 79,
+    "winner" : 0
+  },
+  {
+    "actions" : 481,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      5,
+      10,
+      5
+    ],
+    "seconds" : 0.05111503601074219,
+    "seed" : 10226,
+    "turns" : 73,
+    "winner" : 1
+  },
+  {
+    "actions" : 392,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      6,
+      7,
+      10
+    ],
+    "seconds" : 0.025970458984375,
+    "seed" : 10227,
+    "turns" : 52,
+    "winner" : 2
+  },
+  {
+    "actions" : 758,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      6,
+      10,
+      9
+    ],
+    "seconds" : 0.11624526977539062,
+    "seed" : 10228,
+    "turns" : 99,
+    "winner" : 1
+  },
+  {
+    "actions" : 571,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      8,
+      6,
+      10
+    ],
+    "seconds" : 0.08972358703613281,
+    "seed" : 10229,
+    "turns" : 81,
+    "winner" : 2
+  },
+  {
+    "actions" : 510,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      6,
+      10,
+      7
+    ],
+    "seconds" : 0.058750152587890625,
+    "seed" : 10230,
+    "turns" : 67,
+    "winner" : 1
+  },
+  {
+    "actions" : 636,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      8,
+      2,
+      10
+    ],
+    "seconds" : 0.06436920166015625,
+    "seed" : 10231,
+    "turns" : 89,
+    "winner" : 2
+  },
+  {
+    "actions" : 720,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      9,
+      9,
+      10
+    ],
+    "seconds" : 0.06991004943847656,
+    "seed" : 10232,
+    "turns" : 91,
+    "winner" : 2
+  },
+  {
+    "actions" : 500,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      7,
+      5,
+      10
+    ],
+    "seconds" : 0.08878707885742188,
+    "seed" : 10233,
+    "turns" : 69,
+    "winner" : 2
+  },
+  {
+    "actions" : 520,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      7,
+      10,
+      9
+    ],
+    "seconds" : 0.13344955444335938,
+    "seed" : 10234,
+    "turns" : 74,
+    "winner" : 1
+  },
+  {
+    "actions" : 434,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      6,
+      5,
+      10
+    ],
+    "seconds" : 0.058979034423828125,
+    "seed" : 10235,
+    "turns" : 61,
+    "winner" : 2
+  },
+  {
+    "actions" : 310,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      4,
+      6,
+      10
+    ],
+    "seconds" : 0.05072784423828125,
+    "seed" : 10236,
+    "turns" : 47,
+    "winner" : 2
+  },
+  {
+    "actions" : 484,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      7,
+      8
+    ],
+    "seconds" : 0.06031608581542969,
+    "seed" : 10237,
+    "turns" : 64,
+    "winner" : 0
+  },
+  {
+    "actions" : 359,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      7,
+      5,
+      10
+    ],
+    "seconds" : 0.04223823547363281,
+    "seed" : 10238,
+    "turns" : 50,
+    "winner" : 2
+  },
+  {
+    "actions" : 275,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      4,
+      6
+    ],
+    "seconds" : 0.024383544921875,
+    "seed" : 10239,
+    "turns" : 39,
+    "winner" : 0
+  },
+  {
+    "actions" : 406,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      2,
+      10,
+      8
+    ],
+    "seconds" : 0.043140411376953125,
+    "seed" : 10240,
+    "turns" : 54,
+    "winner" : 1
+  },
+  {
+    "actions" : 408,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      6,
+      5,
+      10
+    ],
+    "seconds" : 0.05155754089355469,
+    "seed" : 10241,
+    "turns" : 59,
+    "winner" : 2
+  },
+  {
+    "actions" : 528,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      8,
+      7,
+      10
+    ],
+    "seconds" : 0.07368659973144531,
+    "seed" : 10242,
+    "turns" : 72,
+    "winner" : 2
+  },
+  {
+    "actions" : 346,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      4,
+      6,
+      10
+    ],
+    "seconds" : 0.03185844421386719,
+    "seed" : 10243,
+    "turns" : 50,
+    "winner" : 2
+  },
+  {
+    "actions" : 374,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      5,
+      10,
+      5
+    ],
+    "seconds" : 0.04104804992675781,
+    "seed" : 10244,
+    "turns" : 53,
+    "winner" : 1
+  },
+  {
+    "actions" : 415,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      2,
+      4
+    ],
+    "seconds" : 0.044773101806640625,
+    "seed" : 10245,
+    "turns" : 59,
+    "winner" : 0
+  },
+  {
+    "actions" : 436,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      4,
+      10,
+      4
+    ],
+    "seconds" : 0.03225135803222656,
+    "seed" : 10246,
+    "turns" : 59,
+    "winner" : 1
+  },
+  {
+    "actions" : 301,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      3,
+      5
+    ],
+    "seconds" : 0.0256195068359375,
+    "seed" : 10247,
+    "turns" : 43,
+    "winner" : 0
+  },
+  {
+    "actions" : 583,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      5,
+      10,
+      8
+    ],
+    "seconds" : 0.05501365661621094,
+    "seed" : 10248,
+    "turns" : 80,
+    "winner" : 1
+  },
+  {
+    "actions" : 345,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      7,
+      3,
+      10
+    ],
+    "seconds" : 0.035732269287109375,
+    "seed" : 10249,
+    "turns" : 45,
+    "winner" : 2
+  },
+  {
+    "actions" : 512,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      5,
+      10,
+      8
+    ],
+    "seconds" : 0.07662391662597656,
+    "seed" : 10250,
+    "turns" : 73,
+    "winner" : 1
+  },
+  {
+    "actions" : 567,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      5,
+      7
+    ],
+    "seconds" : 0.06322479248046875,
+    "seed" : 10251,
+    "turns" : 77,
+    "winner" : 0
+  },
+  {
+    "actions" : 392,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      3,
+      10,
+      3
+    ],
+    "seconds" : 0.031536102294921875,
+    "seed" : 10252,
+    "turns" : 53,
+    "winner" : 1
+  },
+  {
+    "actions" : 537,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      8,
+      9,
+      10
+    ],
+    "seconds" : 0.06224632263183594,
+    "seed" : 10253,
+    "turns" : 76,
+    "winner" : 2
+  },
+  {
+    "actions" : 469,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      6,
+      7,
+      10
+    ],
+    "seconds" : 0.05321502685546875,
+    "seed" : 10254,
+    "turns" : 61,
+    "winner" : 2
+  },
+  {
+    "actions" : 428,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      5,
+      4,
+      10
+    ],
+    "seconds" : 0.028497695922851562,
+    "seed" : 10255,
+    "turns" : 58,
+    "winner" : 2
+  },
+  {
+    "actions" : 699,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      5,
+      5,
+      10
+    ],
+    "seconds" : 0.06929588317871094,
+    "seed" : 10256,
+    "turns" : 96,
+    "winner" : 2
+  },
+  {
+    "actions" : 361,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      6,
+      7
+    ],
+    "seconds" : 0.04231071472167969,
+    "seed" : 10257,
+    "turns" : 53,
+    "winner" : 0
+  },
+  {
+    "actions" : 489,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      4,
+      10,
+      8
+    ],
+    "seconds" : 0.055675506591796875,
+    "seed" : 10258,
+    "turns" : 64,
+    "winner" : 1
+  },
+  {
+    "actions" : 413,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      7,
+      7
+    ],
+    "seconds" : 0.04149055480957031,
+    "seed" : 10259,
+    "turns" : 59,
+    "winner" : 0
+  },
+  {
+    "actions" : 608,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      3,
+      8,
+      10
+    ],
+    "seconds" : 0.058193206787109375,
+    "seed" : 10260,
+    "turns" : 77,
+    "winner" : 2
+  },
+  {
+    "actions" : 505,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      7,
+      6,
+      10
+    ],
+    "seconds" : 0.03746223449707031,
+    "seed" : 10261,
+    "turns" : 71,
+    "winner" : 2
+  },
+  {
+    "actions" : 584,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      6,
+      10,
+      9
+    ],
+    "seconds" : 0.0517730712890625,
+    "seed" : 10262,
+    "turns" : 78,
+    "winner" : 1
+  },
+  {
+    "actions" : 347,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      6,
+      5,
+      10
+    ],
+    "seconds" : 0.0328216552734375,
+    "seed" : 10263,
+    "turns" : 50,
+    "winner" : 2
+  },
+  {
+    "actions" : 373,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      9,
+      10,
+      9
+    ],
+    "seconds" : 0.03728485107421875,
+    "seed" : 10264,
+    "turns" : 47,
+    "winner" : 1
+  },
+  {
+    "actions" : 461,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      3,
+      8,
+      10
+    ],
+    "seconds" : 0.04733848571777344,
+    "seed" : 10265,
+    "turns" : 68,
+    "winner" : 2
+  },
+  {
+    "actions" : 602,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      9,
+      7
+    ],
+    "seconds" : 0.05623626708984375,
+    "seed" : 10266,
+    "turns" : 79,
+    "winner" : 0
+  },
+  {
+    "actions" : 338,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      2,
+      2
+    ],
+    "seconds" : 0.025774002075195312,
+    "seed" : 10267,
+    "turns" : 50,
+    "winner" : 0
+  },
+  {
+    "actions" : 550,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      6,
+      10,
+      6
+    ],
+    "seconds" : 0.08213615417480469,
+    "seed" : 10268,
+    "turns" : 76,
+    "winner" : 1
+  },
+  {
+    "actions" : 462,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      7,
+      5
+    ],
+    "seconds" : 0.07234001159667969,
+    "seed" : 10269,
+    "turns" : 67,
+    "winner" : 0
+  },
+  {
+    "actions" : 386,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      2,
+      10,
+      6
+    ],
+    "seconds" : 0.03807258605957031,
+    "seed" : 10270,
+    "turns" : 51,
+    "winner" : 1
+  },
+  {
+    "actions" : 436,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      4,
+      5,
+      10
+    ],
+    "seconds" : 0.03500938415527344,
+    "seed" : 10271,
+    "turns" : 61,
+    "winner" : 2
+  },
+  {
+    "actions" : 302,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      4,
+      10,
+      4
+    ],
+    "seconds" : 0.03302001953125,
+    "seed" : 10272,
+    "turns" : 46,
+    "winner" : 1
+  },
+  {
+    "actions" : 472,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      3,
+      4,
+      10
+    ],
+    "seconds" : 0.04640960693359375,
+    "seed" : 10273,
+    "turns" : 66,
+    "winner" : 2
+  },
+  {
+    "actions" : 321,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      5,
+      10,
+      3
+    ],
+    "seconds" : 0.028636932373046875,
+    "seed" : 10274,
+    "turns" : 42,
+    "winner" : 1
+  },
+  {
+    "actions" : 392,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      6,
+      6,
+      11
+    ],
+    "seconds" : 0.032489776611328125,
+    "seed" : 10275,
+    "turns" : 56,
+    "winner" : 2
+  },
+  {
+    "actions" : 561,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      3,
+      5,
+      10
+    ],
+    "seconds" : 0.07846832275390625,
+    "seed" : 10276,
+    "turns" : 73,
+    "winner" : 2
+  },
+  {
+    "actions" : 332,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      8,
+      5,
+      10
+    ],
+    "seconds" : 0.048412322998046875,
+    "seed" : 10277,
+    "turns" : 48,
+    "winner" : 2
+  },
+  {
+    "actions" : 382,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      6,
+      4,
+      10
+    ],
+    "seconds" : 0.05038261413574219,
+    "seed" : 10278,
+    "turns" : 54,
+    "winner" : 2
+  },
+  {
+    "actions" : 621,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      4,
+      5,
+      10
+    ],
+    "seconds" : 0.08282279968261719,
+    "seed" : 10279,
+    "turns" : 79,
+    "winner" : 2
+  },
+  {
+    "actions" : 497,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      4,
+      8,
+      10
+    ],
+    "seconds" : 0.0720062255859375,
+    "seed" : 10280,
+    "turns" : 71,
+    "winner" : 2
+  },
+  {
+    "actions" : 594,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      8,
+      6,
+      10
+    ],
+    "seconds" : 0.10317230224609375,
+    "seed" : 10281,
+    "turns" : 82,
+    "winner" : 2
+  },
+  {
+    "actions" : 398,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      2,
+      6,
+      11
+    ],
+    "seconds" : 0.03312873840332031,
+    "seed" : 10282,
+    "turns" : 55,
+    "winner" : 2
+  },
+  {
+    "actions" : 334,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      3,
+      5
+    ],
+    "seconds" : 0.022565841674804688,
+    "seed" : 10283,
+    "turns" : 45,
+    "winner" : 0
+  },
+  {
+    "actions" : 416,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      5,
+      7,
+      10
+    ],
+    "seconds" : 0.04754447937011719,
+    "seed" : 10284,
+    "turns" : 54,
+    "winner" : 2
+  },
+  {
+    "actions" : 463,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      9,
+      8
+    ],
+    "seconds" : 0.1284503936767578,
+    "seed" : 10285,
+    "turns" : 64,
+    "winner" : 0
+  },
+  {
+    "actions" : 390,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      4,
+      4,
+      11
+    ],
+    "seconds" : 0.04759407043457031,
+    "seed" : 10286,
+    "turns" : 56,
+    "winner" : 2
+  },
+  {
+    "actions" : 560,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      6,
+      4,
+      10
+    ],
+    "seconds" : 0.06624984741210938,
+    "seed" : 10287,
+    "turns" : 81,
+    "winner" : 2
+  },
+  {
+    "actions" : 385,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      3,
+      10,
+      4
+    ],
+    "seconds" : 0.034931182861328125,
+    "seed" : 10288,
+    "turns" : 57,
+    "winner" : 1
+  },
+  {
+    "actions" : 445,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      9,
+      7,
+      10
+    ],
+    "seconds" : 0.03607749938964844,
+    "seed" : 10289,
+    "turns" : 61,
+    "winner" : 2
+  },
+  {
+    "actions" : 521,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      5,
+      11,
+      8
+    ],
+    "seconds" : 0.09752273559570312,
+    "seed" : 10290,
+    "turns" : 75,
+    "winner" : 1
+  },
+  {
+    "actions" : 443,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      4,
+      9
+    ],
+    "seconds" : 0.06559371948242188,
+    "seed" : 10291,
+    "turns" : 59,
+    "winner" : 0
+  },
+  {
+    "actions" : 471,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      4,
+      11,
+      8
+    ],
+    "seconds" : 0.07459259033203125,
+    "seed" : 10292,
+    "turns" : 70,
+    "winner" : 1
+  },
+  {
+    "actions" : 435,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      6,
+      9
+    ],
+    "seconds" : 0.04486656188964844,
+    "seed" : 10293,
+    "turns" : 56,
+    "winner" : 0
+  },
+  {
+    "actions" : 408,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      6,
+      5,
+      10
+    ],
+    "seconds" : 0.038120269775390625,
+    "seed" : 10294,
+    "turns" : 59,
+    "winner" : 2
+  },
+  {
+    "actions" : 442,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      2,
+      3
+    ],
+    "seconds" : 0.048694610595703125,
+    "seed" : 10295,
+    "turns" : 65,
+    "winner" : 0
+  },
+  {
+    "actions" : 408,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      2,
+      10,
+      7
+    ],
+    "seconds" : 0.029352188110351562,
+    "seed" : 10296,
+    "turns" : 56,
+    "winner" : 1
+  },
+  {
+    "actions" : 428,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      10,
+      5,
+      4
+    ],
+    "seconds" : 0.045009613037109375,
+    "seed" : 10297,
+    "turns" : 60,
+    "winner" : 0
+  },
+  {
+    "actions" : 483,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      3,
+      10,
+      5
+    ],
+    "seconds" : 0.04456329345703125,
+    "seed" : 10298,
+    "turns" : 69,
+    "winner" : 1
+  },
+  {
+    "actions" : 518,
+    "configuration" : [
+      "hard",
+      "easy",
+      "medium"
+    ],
+    "scores" : [
+      7,
+      7,
+      10
+    ],
+    "seconds" : 0.05473136901855469,
+    "seed" : 10299,
+    "turns" : 68,
+    "winner" : 2
+  },
+  {
+    "actions" : 606,
+    "configuration" : [
+      "easy",
+      "hard",
+      "medium"
+    ],
+    "scores" : [
+      5,
+      9,
+      10
+    ],
+    "seconds" : 0.07883834838867188,
+    "seed" : 10300,
+    "turns" : 77,
+    "winner" : 2
+  }
+]
