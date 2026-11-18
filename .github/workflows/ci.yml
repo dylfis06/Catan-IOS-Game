@@ -39,6 +39,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Report installed Xcode and SDKs
         run: |
+          uname -m
+          if [[ "$(uname -m)" != "arm64" ]]; then
+            echo '::error::This simulator test job requires a native ARM64 macOS runner.'
+            exit 1
+          fi
           xcode-select -p
           xcodebuild -version
           xcodebuild -showsdks
@@ -50,15 +55,22 @@ jobs:
       - name: Build unsigned simulator application
         run: |
           set -o pipefail
-          xcodebuild -project Hexfrontier.xcodeproj -scheme Hexfrontier -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO build 2>&1 | tee ios-build.log
-      - name: Select available iPhone simulator
+          xcodebuild -project Hexfrontier.xcodeproj -scheme Hexfrontier -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath DerivedData/GenericSimulator CODE_SIGNING_ALLOWED=NO build 2>&1 | tee ios-build.log
+      - name: Test simulator selection logic
+        run: python3 -m unittest discover -s Scripts/tests -p 'test_*.py' -v
+      - name: Select Xcode-compatible ARM64 iPhone simulator
         run: |
+          set -o pipefail
           xcrun simctl list devices available -j > simulators.json
+          xcrun simctl list runtimes -j > runtimes.json
+          xcodebuild -project Hexfrontier.xcodeproj -scheme Hexfrontier -configuration Debug -sdk iphonesimulator -showdestinations -derivedDataPath DerivedData/UITests-arm64 ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO 2>&1 | tee simulator-destinations.log
           python3 Scripts/select_simulator.py >> "$GITHUB_ENV"
       - name: Simulator UI smoke tests
         run: |
           set -o pipefail
-          xcodebuild -project Hexfrontier.xcodeproj -scheme Hexfrontier -configuration Debug -destination "platform=iOS Simulator,id=$SIMULATOR_ID" -derivedDataPath DerivedData -resultBundlePath TestResults/UITests.xcresult CODE_SIGNING_ALLOWED=NO test 2>&1 | tee ios-tests.log
+          # Apply settings to the app, local Swift package and UI test build graph.
+          # Do not reuse generic simulator products for this destination-specific build.
+          xcodebuild -project Hexfrontier.xcodeproj -scheme Hexfrontier -configuration Debug -sdk iphonesimulator -destination "platform=iOS Simulator,id=$SIMULATOR_ID,arch=arm64" -derivedDataPath DerivedData/UITests-arm64 -resultBundlePath TestResults/UITests.xcresult ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO test 2>&1 | tee ios-tests.log
       - name: Report job result
         if: always()
         env:
@@ -75,5 +87,6 @@ jobs:
           path: |
             *.log
             simulators.json
+            runtimes.json
             TestResults/
           if-no-files-found: ignore

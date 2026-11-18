@@ -1,5 +1,15 @@
 # Actual validation report
 
+## Follow-up: simulator architecture mismatch
+
+The user reports that GitHub Actions on an ARM64 macOS runner with Xcode 16.4 successfully built the unsigned iOS simulator app and passed all 33 core XCTest tests. The UI test build then failed because an arm64 `HexfrontierCore.o` was linked into an x86_64 target. Those remote results are user-reported; the complete downloaded logs were not attached here.
+
+The fix explicitly sets the test destination's `arch=arm64`, `ARCHS=arm64`, and `ONLY_ACTIVE_ARCH=YES`, and separates generic/test DerivedData directories. Selection now requires an installed, available iOS 17+ iPhone and an eligible ARM64 destination advertised by the selected Xcode. The project and generator contain no conflicting architecture settings and were not regenerated. Linux simulations, core tests, signing-free builds, real UI test execution, `pipefail`, and failure artifact uploads remain enabled.
+
+Local validation for this follow-up: 10 Python selector regression tests passed, covering dual-architecture IDs, x86-only rejection, unavailable/missing runtimes, incompatible newer runtimes, deployment minimum, iPhone filtering and deterministic preference. Workflow syntax and repository checks are also validated locally. **The fixed workflow has not yet executed in GitHub Actions; simulator UI tests are not claimed to pass.**
+
+## Original implementation validation
+
 Date: November 17, 2026. Platform: Windows x64. Toolchain: Swift 6.4.2, MSVC 14.51, Windows SDK 10.0.26100.
 
 ## Executed successfully
@@ -42,7 +52,7 @@ Timing is wall-clock time, not CPU time. The development environment suspended s
 
 Windows emitted a recoverable toolchain `wchar_t` module warning on the first successful build, and a `.build/debug`/`.build/release` convenience symlink warning. The commands still exited successfully. Enabling Developer Mode may resolve the symlink warning. No source warning was suppressed to obtain a pass.
 
-## Not executed / not established
+## Original local-validation limits (before the user-reported CI run above)
 
 - **No macOS Xcode build has run. Do not claim the iOS application compiles.**
 - No iOS simulator launch, UI test execution, physical-device test, signing or installation.

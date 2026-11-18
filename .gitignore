@@ -12,3 +12,5 @@ benchmark-results.json
 determinism-results.json
 *.log
 simulators.json
+runtimes.json
+__pycache__/
