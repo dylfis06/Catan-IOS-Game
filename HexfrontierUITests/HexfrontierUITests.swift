@@ -105,7 +105,7 @@ final class HexfrontierUITests: XCTestCase {
         app.buttons["Done"].tap()
         XCTAssertTrue(app.descendants(matching: .any)["hand-resource-wool"].firstMatch.exists)
         XCTAssertTrue(app.descendants(matching: .any)["hand-resource-wheat"].firstMatch.exists)
-        screenshot(app, "Sheep and wheat hand artwork")
+        screenshot(app, "Simple wool and wheat hand artwork")
     }
     func testDiceProductionAnnouncementAndResourceDelta() {
         let app = scenario("-roll-production")
@@ -137,6 +137,74 @@ final class HexfrontierUITests: XCTestCase {
             screenshot(app, "Playback speed \(speed) completed")
             app.terminate()
         }
+    }
+    func testTradeEquationsClampQuantitiesWithoutSpending() {
+        let app = scenario("-game-actions")
+        XCTAssertTrue(app.buttons["Trade"].waitForExistence(timeout: 10))
+        let hand = app.descendants(matching: .any)["hand-resource-wood"].firstMatch.label
+        app.buttons["Trade"].tap()
+        let plus = app.buttons["plus-give-resource-wood"]
+        reveal(plus, in: app)
+        let minus = app.buttons["minus-give-resource-wood"]
+        let equation = app.staticTexts["equation-give-resource-wood"]
+        XCTAssertFalse(minus.isEnabled)
+        XCTAssertEqual(equation.label, "2")
+        plus.tap()
+        XCTAssertEqual(equation.label, "2 − 1 = 1")
+        plus.tap()
+        XCTAssertEqual(equation.label, "2 − 2 = 0")
+        XCTAssertFalse(plus.isEnabled)
+        minus.tap(); minus.tap()
+        XCTAssertEqual(equation.label, "2")
+        XCTAssertFalse(minus.isEnabled)
+        let zero = app.buttons["plus-give-resource-ore"]
+        reveal(zero, in: app)
+        XCTAssertFalse(zero.isEnabled)
+        let incoming = app.buttons["plus-receive-resource-ore"]
+        reveal(incoming, in: app)
+        incoming.tap(); incoming.tap()
+        XCTAssertEqual(app.staticTexts["equation-receive-resource-ore"].label, "0 + 2 = 2")
+        screenshot(app, "Live trade inventory equations")
+        app.buttons["Done"].tap()
+        XCTAssertEqual(app.descendants(matching: .any)["hand-resource-wood"].firstMatch.label, hand)
+    }
+    func testPlacementSelectionCancellationAndSetupRoad() {
+        let app = scenario("-placement-setup")
+        let confirm = app.buttons["confirmPlacement"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 10))
+        XCTAssertFalse(confirm.isEnabled)
+        app.buttons["Locations"].tap()
+        let settlements = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Settlement at intersection'"))
+        XCTAssertTrue(settlements.firstMatch.waitForExistence(timeout: 5))
+        settlements.element(boundBy: 0).tap()
+        XCTAssertTrue(confirm.isEnabled)
+        app.buttons["Locations"].tap()
+        XCTAssertTrue(settlements.firstMatch.waitForExistence(timeout: 5))
+        settlements.element(boundBy: 1).tap()
+        let board = app.descendants(matching: .any)["gameBoard"].firstMatch
+        board.pinch(withScale: 1.2, velocity: 1)
+        XCUIDevice.shared.orientation = .landscapeLeft
+        screenshot(app, "Selected settlement after zoom and rotation")
+        app.buttons["Cancel"].tap()
+        XCTAssertTrue(app.buttons["resumePlacement"].exists)
+        XCTAssertFalse(confirm.exists)
+        app.buttons["resumePlacement"].tap()
+        XCTAssertFalse(confirm.isEnabled)
+        app.buttons["Locations"].tap()
+        XCTAssertTrue(settlements.firstMatch.waitForExistence(timeout: 5))
+        settlements.firstMatch.tap()
+        confirm.tap()
+        let roadPrompt = app.staticTexts["Select a road"]
+        XCTAssertTrue(roadPrompt.waitForExistence(timeout: 5))
+        XCTAssertFalse(confirm.isEnabled)
+        app.buttons["Locations"].tap()
+        let roads = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Road on edge'"))
+        XCTAssertTrue(roads.firstMatch.waitForExistence(timeout: 5))
+        roads.firstMatch.tap()
+        XCTAssertTrue(confirm.isEnabled)
+        screenshot(app, "Selected setup road segment")
+        app.buttons["Cancel"].tap()
+        XCTAssertTrue(app.buttons["resumePlacement"].exists)
     }
     func testLaunchAndConfigureExpedition() {
         let app = XCUIApplication()

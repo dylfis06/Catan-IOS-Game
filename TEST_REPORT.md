@@ -1,5 +1,27 @@
 # Actual validation report
 
+## November 19, 2026: resource, placement, trading, and terrain clarity
+
+Executed locally on Windows for this revision:
+
+| Check | Actual result |
+| --- | --- |
+| `swift test`, Swift 6.4.2 | **62 XCTest tests passed, 0 failures** |
+| 1,000 simulations, seeds 1–1000 | **1,000 completed; 0 stalled/failed; 0 illegal actions** |
+| 300-game benchmark, seeds 10001–10300 | **300 completed; 0 stalled/failed; 0 illegal actions**; Easy 8, Medium 102, Hard 190 wins |
+| Python CI helper tests | **23 passed** |
+| Swift grammar / repository structural checks | **26 Swift files parsed; passed**; not iOS compiler type checking |
+| Original SVG artwork | Generated and rendered; resource sheet inspected at 48px/24px on light/dark backgrounds; all six terrain illustrations inspected with mock number tokens |
+| Git whitespace check | Passed |
+
+Eight new core tests cover read-only inventory equations, zero/one/multiple resources, plus/minus bounds, overflow, stale affordability, All/counteroffer perspectives, unchanged saved state, legal placement filtering, selection switching, cancellation, Reduce Motion, and setup/city/free-road previews. Existing rules and regression tests remain intact.
+
+Two new simulator tests exercise bounded trade editing without spending and setup placement selection/cancel/reentry, settlement confirmation, road selection, zoom and rotation, with screenshot attachments. They have **not run here**. Existing simulator tests, ARM64 destinations, Linux simulations, unsigned build and IPA workflows are preserved.
+
+**Pending GitHub Actions/macOS:** Xcode app/type/asset-catalog compilation and execution of the simulator suite on both configured sizes. **Pending physical iPhone:** pulse appearance, touch alignment, clipping, small-screen readability, rendering performance, and updated IPA installation. Windows asset renders and core tests do not establish any of these results. No successful iOS build is claimed for this revision.
+
+See `Docs/VISUAL_CLARITY.md` for changed files, implementation details, and the remaining acceptance checklist. The reports below are historical; the current resource sheet supersedes the earlier sheep artwork.
+
 ## November 18, 2026: unlimited bank, AI, artwork, and playback overhaul
 
 Previous iPhone/CI successes are user-reported baseline results. They do not validate this revision's SwiftUI/SpriteKit changes.

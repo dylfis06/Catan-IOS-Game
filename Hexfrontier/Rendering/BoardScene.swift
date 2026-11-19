@@ -2,7 +2,7 @@ import SpriteKit
 import SwiftUI
 import HexfrontierCore
 
-enum Placement: String, CaseIterable { case settlement, road, city, robber }
+typealias Placement = PlacementKind
 
 /// All selectable coordinates come from the engine graph. Artwork is original procedural vector art.
 @MainActor final class BoardScene: SKScene {
@@ -11,6 +11,11 @@ enum Placement: String, CaseIterable { case settlement, road, city, robber }
     private var state: GameState?
     private var placement: Placement?
     private var legal: [GameAction] = []
+    private let placementLayer = SKNode()
+    private var placementNodes: [PlacementTarget: SKShapeNode] = [:]
+    private var preview = PlacementPreview(legal: [], kind: nil, selected: nil)
+    private var placementReducedMotion = false
+    private var terrainTextures: [String: SKTexture] = [:]
     private var touchStart: CGPoint?
     private var lastPoint: CGPoint?
     private var pinchDistance: CGFloat?
@@ -51,11 +56,14 @@ enum Placement: String, CaseIterable { case settlement, road, city, robber }
     }
     func point(_ vertex: Vertex) -> CGPoint { CGPoint(x: CGFloat(vertex.x) * sqrt(3) / 2 * unit, y: CGFloat(vertex.y) / 2 * unit) }
     func center(_ tile: HexTile) -> CGPoint { CGPoint(x: CGFloat(2 * tile.coordinate.q + tile.coordinate.r) * sqrt(3) / 2 * unit, y: CGFloat(3 * tile.coordinate.r) / 2 * unit) }
-    func update(state: GameState, placement: Placement?, preferences: Preferences, reduceMotion: Bool, events: [GameEvent] = []) {
+    func update(state: GameState, placement: Placement?, selected: GameAction?, inputEnabled: Bool, preferences: Preferences, reduceMotion: Bool, events: [GameEvent] = []) {
         if self.state?.seed != state.seed || (renderedRevision ?? 0) > state.revision {
             seenEvents.removeAll(); cameraAdjusted = false
         }
-        guard renderedRevision != state.revision || self.placement != placement || renderedPreferences != preferences || renderedReducedMotion != reduceMotion else { return }
+        guard renderedRevision != state.revision || self.placement != placement || renderedPreferences != preferences || renderedReducedMotion != reduceMotion else {
+            updatePlacement(kind: placement, selected: selected, enabled: inputEnabled, reducedMotion: reduceMotion || preferences.reducedMotion)
+            return
+        }
         renderedPreferences = preferences; renderedReducedMotion = reduceMotion
         let fresh = self.state == nil
         let newEvents = events.enumerated().compactMap { index, event -> GameEvent? in
@@ -68,6 +76,7 @@ enum Placement: String, CaseIterable { case settlement, road, city, robber }
         self.state = state; self.placement = placement; zoomSensitivity = CGFloat(preferences.zoomSensitivity)
         legal = state.legalActions(for: state.decisionPlayer)
         if state.players[state.decisionPlayer].difficulty != nil { legal = [] }
+        clearPlacement()
         world.removeAllChildren()
         // Quiet ocean contours frame the island without continuous redraws or textures.
         for ring in 0..<4 {
@@ -141,17 +150,7 @@ enum Placement: String, CaseIterable { case settlement, road, city, robber }
             robberGroup.position = previousRobber
             let move = SKAction.move(to: robberCenter, duration: preferences.speed.robberDuration); move.timingMode = .easeInEaseOut; robberGroup.run(move)
         }
-        for action in legal {
-            switch action {
-            case .settlement(let v) where placement == .settlement, .city(let v) where placement == .city:
-                highlight(point(state.board.vertices[v]), radius: 12, animate: !reduceMotion && !preferences.reducedMotion)
-            case .road(let e) where placement == .road:
-                let edge = state.board.edges[e]; line(point(state.board.vertices[edge.a]), point(state.board.vertices[edge.b]), color: UIColor(Theme.gold).withAlphaComponent(0.8), width: 6)
-            case .moveRobber(let h) where placement == .robber:
-                highlight(center(state.board.hexes[h]), radius: 22, animate: !reduceMotion && !preferences.reducedMotion)
-            default: break
-            }
-        }
+        updatePlacement(kind: placement, selected: selected, enabled: inputEnabled, reducedMotion: reduceMotion || preferences.reducedMotion)
         if animate { animateEvents(newEvents, state: state, speed: preferences.speed, reducedMotion: reduceMotion || preferences.reducedMotion) }
         if fresh { resetCamera() }
         updateScreenDetails()
@@ -227,31 +226,70 @@ enum Placement: String, CaseIterable { case settlement, road, city, robber }
         let path = CGMutablePath(); path.move(to: a); path.addLine(to: b)
         let node = SKShapeNode(path: path); node.name = name; node.strokeColor = color; node.lineWidth = width; node.lineCap = .round; world.addChild(node)
     }
-    private func highlight(_ point: CGPoint, radius: CGFloat, animate: Bool) {
-        let node = SKShapeNode(circleOfRadius: radius); node.position = point; node.strokeColor = UIColor(Theme.gold); node.fillColor = UIColor(Theme.gold).withAlphaComponent(0.2); node.lineWidth = 3; world.addChild(node)
-        if animate { node.run(.repeatForever(.sequence([.fadeAlpha(to: 0.45, duration: 0.7), .fadeAlpha(to: 1, duration: 0.7)]))) }
+    private func clearPlacement() {
+        for node in placementNodes.values { node.removeAllActions() }
+        placementLayer.removeAllChildren(); placementLayer.removeFromParent()
+        placementNodes.removeAll(); legal = []
+        preview = PlacementPreview(legal: [], kind: nil, selected: nil)
+    }
+    func selectPlacement(_ action: GameAction?) {
+        updatePlacement(kind: placement, selected: action, enabled: !legal.isEmpty, reducedMotion: placementReducedMotion)
+    }
+    func stopPlacement() { clearPlacement() }
+    private func updatePlacement(kind: Placement?, selected: GameAction?, enabled: Bool, reducedMotion: Bool) {
+        guard let state else { return }
+        let actions = enabled ? state.legalActions(for: state.decisionPlayer) : []
+        let next = PlacementPreview(legal: actions, kind: kind, selected: selected)
+        let rebuild = next.targets != preview.targets
+        let oldSelection = preview.selected
+        let motionChanged = placementReducedMotion != reducedMotion
+        if rebuild {
+            clearPlacement()
+            placementLayer.zPosition = 100
+            world.addChild(placementLayer)
+            for target in next.targets {
+                let node: SKShapeNode
+                switch target {
+                case .road(let e):
+                    let edge = state.board.edges[e]
+                    let path = CGMutablePath(); path.move(to: point(state.board.vertices[edge.a])); path.addLine(to: point(state.board.vertices[edge.b]))
+                    node = SKShapeNode(path: path); node.lineCap = .round
+                case .settlement(let v), .city(let v):
+                    node = SKShapeNode(circleOfRadius: target.kind == .city ? 15 : 12); node.position = point(state.board.vertices[v])
+                case .robber(let h):
+                    node = SKShapeNode(circleOfRadius: 22); node.position = center(state.board.hexes[h])
+                }
+                placementLayer.addChild(node); placementNodes[target] = node
+            }
+        }
+        preview = next; placementReducedMotion = reducedMotion
+        legal = next.targets.map(\.action)
+        for target in next.targets where rebuild || motionChanged || target == oldSelection || target == next.selected {
+            guard let node = placementNodes[target] else { continue }
+            node.removeAction(forKey: "legal-pulse")
+            let chosen = target == next.selected
+            node.strokeColor = UIColor(chosen ? Theme.parchment : Theme.gold)
+            node.fillColor = UIColor(Theme.gold).withAlphaComponent(chosen ? 0.35 : 0.15)
+            node.lineWidth = target.kind == .road ? (chosen ? 10 : 7) : (chosen ? 4 : 2)
+            node.glowWidth = chosen ? 2 : 0
+            node.alpha = CGFloat(next.opacity(for: target))
+            if next.pulses(target, reduceMotion: reducedMotion) {
+                let down = SKAction.fadeAlpha(to: CGFloat(PlacementPreview.minimumOpacity), duration: PlacementPreview.cycleDuration / 2)
+                let up = SKAction.fadeAlpha(to: CGFloat(PlacementPreview.maximumOpacity), duration: PlacementPreview.cycleDuration / 2)
+                down.timingMode = .easeInEaseOut; up.timingMode = .easeInEaseOut
+                node.run(.repeatForever(.sequence([down, up])), withKey: "legal-pulse")
+            }
+        }
     }
     private func terrainArt(_ resource: Resource?, center c: CGPoint, index: Int) {
-        if let resource {
-            for angle in [CGFloat.pi / 2, CGFloat.pi * 7 / 6, CGFloat.pi * 11 / 6] {
-                let icon = SKSpriteNode(texture: SKTexture(imageNamed: resource.assetName))
-                icon.size = CGSize(width: 22, height: 22)
-                icon.position = CGPoint(x: c.x + cos(angle) * 31, y: c.y + sin(angle) * 30)
-                world.addChild(icon)
-            }
-            return
-        }
-        var rng = SeededRandom(seed: UInt64(index + 42))
-        for i in 0..<9 {
-            let angle = CGFloat(i) * .pi * 2 / 9
-            let radius = CGFloat(25 + rng.index(13))
-            let p = CGPoint(x: c.x + cos(angle) * radius, y: c.y + sin(angle) * radius * 0.85)
-            let path = CGMutablePath()
-            path.move(to: CGPoint(x: -8, y: -2)); path.addQuadCurve(to: CGPoint(x: 8, y: -2), control: CGPoint(x: 0, y: 6))
-            let node = SKShapeNode(path: path)
-            node.strokeColor = UIColor(red: 0.53, green: 0.39, blue: 0.23, alpha: 0.4); node.lineWidth = 1
-            node.position = p; world.addChild(node)
-        }
+        let name = "terrain-" + (resource.map { ["wood", "brick", "wool", "wheat", "ore"][$0.rawValue] } ?? "desert")
+        let texture: SKTexture
+        if let cached = terrainTextures[name] { texture = cached }
+        else { texture = SKTexture(imageNamed: name); texture.filteringMode = .linear; terrainTextures[name] = texture }
+        let tile = SKSpriteNode(texture: texture)
+        // The SVG is clipped to this exact pointy hex. A slight inset preserves its border.
+        tile.size = CGSize(width: sqrt(3) * unit * 0.98, height: 2 * unit * 0.98)
+        tile.position = c; world.addChild(tile)
     }
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
         if let touch = touches.first { touchStart = touch.location(in: self); lastPoint = touch.location(in: self); dragged = false }
@@ -284,13 +322,19 @@ enum Placement: String, CaseIterable { case settlement, road, city, robber }
                 candidates.append((action, distance(point, self.point(state.board.vertices[v]))))
             case .road(let e) where placement == .road:
                 let edge = state.board.edges[e], a = self.point(state.board.vertices[edge.a]), b = self.point(state.board.vertices[edge.b])
-                candidates.append((action, distance(point, CGPoint(x: (a.x + b.x) / 2, y: (a.y + b.y) / 2))))
+                candidates.append((action, segmentDistance(point, a, b)))
             case .moveRobber(let h) where placement == .robber: candidates.append((action, distance(point, center(state.board.hexes[h]))))
             default: break
             }
         }
-        if let best = candidates.min(by: { $0.1 < $1.1 }), best.1 < 30 * max(1, boardCamera.xScale) { select?(best.0) }
+        if let best = candidates.min(by: { $0.1 < $1.1 }), best.1 < max(12, 22 * boardCamera.xScale) { select?(best.0) }
     }
     override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) { pinchDistance = nil; touchStart = nil; lastPoint = nil; dragged = false }
+    private func segmentDistance(_ p: CGPoint, _ a: CGPoint, _ b: CGPoint) -> CGFloat {
+        let dx = b.x - a.x, dy = b.y - a.y
+        let denominator = dx * dx + dy * dy
+        let t = denominator == 0 ? 0 : min(1, max(0, ((p.x - a.x) * dx + (p.y - a.y) * dy) / denominator))
+        return distance(p, CGPoint(x: a.x + t * dx, y: a.y + t * dy))
+    }
     private func distance(_ a: CGPoint, _ b: CGPoint) -> CGFloat { hypot(a.x - b.x, a.y - b.y) }
 }

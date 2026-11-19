@@ -85,7 +85,7 @@ See [overhaul implementation and acceptance](Docs/OVERHAUL.md) for changed files
 
 The resource bank is now explicitly unlimited, an intentional house rule documented in [RULES.md](RULES.md). Building costs and personal ownership checks remain unchanged. Version 1 saves migrate to version 2 without changing the app identity or internal resource cases.
 
-Original vector artwork gives Wool a cream sheep and Wheat golden heads/stems. Wood and Wheat names appear throughout the UI and migrated journal. The hand, trade editors, build costs, development costs, terrain and icon-based ports share these assets. [Artwork preview](Docs/ResourceArtwork.png) shows the actual vectors at 80 and 24 pixels; it is not an iOS screenshot.
+Original simple vector icons show exactly three logs, stacked bricks, a white wool bundle, one golden wheat stalk, and two gray rocks. The hand, trades, costs, cards, ports, resource indicators, and field guide share these assets. Terrain uses six separate cached, hex-clipped illustrations. [Resource preview](Docs/ResourceArtwork.png) shows the actual vectors at 48 and 24 pixels on light and dark backgrounds; [terrain preview](Docs/TerrainArtwork.png) shows the tile artwork. These are asset sheets, not iOS screenshots. See [visual clarity implementation and acceptance checks](Docs/VISUAL_CLARITY.md).
 
 A centralized committed-event queue shows turn/action banners, rolling dice and totals, green number-token pulses (red for a blocked hex), signed hand changes, building/road placement, robber travel, and hidden card backs. Human input and subsequent bot actions wait for the current presentation. **Slow / Normal / Fast / Instant** is a snapping, persisted slider; Fast retains the former 0.45-second Normal action-pause baseline. Instant yields between commands and preserves the journal and required decisions. Strategy and seeded randomness do not depend on playback speed.
 
@@ -104,7 +104,7 @@ See [Phase 2 validation](PHASE_2_VALIDATION.md) for device checks and the CI scr
 ## Controls
 
 - Configure three or four players, individual rival difficulties, board mode, and an optional numeric seed.
-- Setup highlights legal settlement/road positions. Tap, then Confirm. Locations provides a textual alternative with adjacent terrain descriptions.
+- Placement highlights every engine-legal location with a gentle pulse; the selected location stays opaque while the others pulse. Tap, then Confirm. Cancel exits the placement tool without spending resources; mandatory setup/free-road decisions offer Choose placement to resume. Locations provides a textual alternative with adjacent terrain descriptions. Reduce Motion keeps highlights steady.
 - Roll dice, build, trade, use development cards, and end your turn from the command panel. Unaffordable or unavailable build choices are disabled.
 - Pinch to zoom, drag to pan, double-tap or press the target icon to reset the board.
 - Required discards, robber victims, development resources, and trade responses appear in the command panel.

@@ -2,7 +2,7 @@
 
 ## Current overhaul
 
-Implemented: unlimited bank and v1 save migration; stable/idempotent trade commands; single All proposal with signed terms; goal-driven AI trading/cooldowns; centralized four-speed event playback; turn/dice/action announcements; green production tokens; resource deltas; original sheep/wheat vectors; icon ports; inline red End Turn confirmation; landscape side controls and camera preservation. Original bundle identifier, native frameworks, game features, unsigned IPA, core tests and Linux simulations remain.
+Implemented: unlimited bank and v1 save migration; stable/idempotent trade commands; single All proposal with signed terms; goal-driven AI trading/cooldowns; centralized four-speed event playback; turn/dice/action announcements; green production tokens; resource deltas; simple shared resource vectors, six cached terrain illustrations, unified placement pulses, and live trade inventory equations; icon ports; inline red End Turn confirmation; landscape side controls and camera preservation. Original bundle identifier, native frameworks, game features, unsigned IPA, core tests and Linux simulations remain.
 
 Local tests/simulations are recorded in TEST_REPORT.md. The new Xcode build, two-size simulator tests, screenshot review, and physical-iPhone acceptance are **pending**. Source implementation is not a claim of visual polish or verified iOS compilation.
 

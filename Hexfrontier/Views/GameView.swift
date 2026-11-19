@@ -7,6 +7,7 @@ struct GameView: View {
     @Environment(\.accessibilityReduceMotion) var reduceMotion
     @State private var scene = BoardScene(size: CGSize(width: 700, height: 600))
     @State private var placement: Placement?
+    @State private var placementDismissed = false
     @State private var selected: GameAction?
     @State private var sheet: String?
     @State private var confirmEnd = false
@@ -22,12 +23,13 @@ struct GameView: View {
                     .onPreferenceChange(BoardOverlayHeights.self) { heights in
                         scene.setOverlayInsets(top: heights["top"] ?? 64, bottom: heights["bottom"] ?? 0)
                     }
-                    .onAppear { refresh(state); showDecision(state) }
-                    .onDisappear { scene.select = nil }
-                    .onChange(of: state.revision) { _, _ in confirmEnd = false; selected = nil; bundle = Resources(); secondBundle = Resources(); refresh(state); showDecision(state) }
+                    .onAppear { preparePlacement(state); refresh(state); showDecision(state) }
+                    .onDisappear { scene.stopPlacement(); scene.select = nil }
+                    .onChange(of: state.revision) { _, _ in confirmEnd = false; selected = nil; placementDismissed = false; bundle = Resources(); secondBundle = Resources(); preparePlacement(state); refresh(state); showDecision(state) }
                     .onChange(of: store.presentedRevision) { _, _ in refresh(state) }
-                    .onChange(of: store.presenting) { _, presenting in if !presenting { showDecision(state) } }
+                    .onChange(of: store.presenting) { _, presenting in if !presenting { preparePlacement(state); showDecision(state) }; refresh(state) }
                     .onChange(of: sheet) { _, _ in confirmEnd = false }
+                    .onChange(of: selected) { _, value in scene.selectPlacement(value) }
                     .onChange(of: placement) { _, _ in refresh(state) }
                     .onChange(of: store.preferences.speed) { _, _ in refresh(state) }
                     .onChange(of: store.preferences.highContrast) { _, _ in refresh(state) }
@@ -205,7 +207,8 @@ struct GameView: View {
         switch state.phase {
         case .setupSettlement, .setupRoad, .robber, .freeRoads:
 
-            selectionPanel()
+            if placement != nil { selectionPanel() }
+            else { Button("Choose placement") { placementDismissed = false; preparePlacement(state); refresh(state) }.buttonStyle(CompactGameButton(primary: true)).accessibilityIdentifier("resumePlacement") }
             if state.phase == .freeRoads { Button("Finish roads") { store.send(.finishRoads) }.buttonStyle(CompactGameButton()) }
         case .preRoll:
             HStack { Button("Roll dice") { store.send(.roll) }.buttonStyle(CompactGameButton(primary: true)).accessibilityIdentifier("rollDice"); Button("Cards") { sheet = "cards" }.buttonStyle(CompactGameButton()) }
@@ -287,18 +290,28 @@ struct GameView: View {
             }
         }.accessibilityIdentifier("tradeResponses").disabled(!store.inputEnabled)
     }
-    private var validExchange: Bool { bundle.total > 0 && secondBundle.total > 0 && Resource.allCases.allSatisfy { bundle[$0] == 0 || secondBundle[$0] == 0 } }
+    private var validExchange: Bool { bundle.isValid && secondBundle.isValid && ((store.state?.players[0].resources ?? Resources()) - bundle + secondBundle).isValid && bundle.total > 0 && secondBundle.total > 0 && Resource.allCases.allSatisfy { bundle[$0] == 0 || secondBundle[$0] == 0 } }
     private func selectionPanel() -> some View {
         HStack {
             Text(selected.map(actionName) ?? "Select a \(placement?.rawValue ?? "location")").font(.caption)
             Spacer()
-            Button("Cancel") { selected = nil; if store.state?.phase == .actions { placement = nil } }.buttonStyle(CompactGameButton())
-            Button("Confirm") { if let selected { store.send(selected); self.selected = nil; if store.state?.phase == .actions { placement = nil } } }.buttonStyle(CompactGameButton(primary: true)).disabled(selected == nil)
+            Button("Cancel") { selected = nil; placement = nil; placementDismissed = true; scene.stopPlacement() }.buttonStyle(CompactGameButton())
+            Button("Confirm") {
+                if let selected, let state = store.state {
+                    let revision = state.revision
+                    store.send(selected, expectedRevision: revision)
+                    if store.state?.revision != revision { self.selected = nil; placement = nil; scene.stopPlacement() }
+                }
+            }.buttonStyle(CompactGameButton(primary: true)).disabled(selected == nil || !store.inputEnabled).accessibilityIdentifier("confirmPlacement")
         }
     }
     private func resourceSelection(_ value: Binding<Resources>, limits: Resources?, sign: Int = 0) -> some View {
         VStack(spacing: 2) {
             ForEach(Resource.allCases, id: \.self) { r in
+                if sign != 0 {
+                    TradeQuantityRow(resource: r, current: store.state?.players[0].resources[r] ?? 0, incoming: sign > 0,
+                        quantity: Binding(get: { value.wrappedValue[r] }, set: { value.wrappedValue[r] = $0 }))
+                } else {
                 Stepper(value: Binding(get: { value.wrappedValue[r] }, set: { value.wrappedValue[r] = $0 }), in: 0...max(0, limits?[r] ?? max(99, value.wrappedValue[r] + 1))) {
                     HStack(spacing: 6) {
                         ResourceIcon(resource: r, size: 26)
@@ -307,6 +320,7 @@ struct GameView: View {
                             .monospacedDigit().foregroundStyle(sign > 0 ? Color.green : sign < 0 ? Color.red : Color.primary)
                     }.font(.caption).accessibilityLabel("\(r.name), \(sign < 0 ? "give" : "receive") \(value.wrappedValue[r])")
                 }.frame(minHeight: 40)
+                }
             }
         }
     }
@@ -316,9 +330,9 @@ struct GameView: View {
                 Picker("Give", selection: $give) { ForEach(Resource.allCases, id: \.self) { Text("\($0.name) (\(state.ratio(0, resource: $0)):1)").tag($0) } }
                 Picker("Receive", selection: $take) { ForEach(Resource.allCases, id: \.self) { Text($0.name).tag($0) } }
                 HStack {
-                    VStack(alignment: .leading) { Text("You Give"); ResourceCost(resources: .one(give, state.ratio(0, resource: give)), sign: -1) }
+                    VStack(alignment: .leading) { Text("You Give"); ResourceIcon(resource: give); InventoryEquation(projection: InventoryProjection(current: state.players[0].resources[give], give: state.ratio(0, resource: give)), incoming: false) }
                     Spacer()
-                    VStack(alignment: .leading) { Text("You Receive"); ResourceCost(resources: .one(take), sign: 1) }
+                    VStack(alignment: .leading) { Text("You Receive"); ResourceIcon(resource: take); InventoryEquation(projection: InventoryProjection(current: state.players[0].resources[take], receive: 1), incoming: true) }
                 }.font(.caption).lineLimit(1)
                 Button("Exchange with bank") { store.send(.bank(give: give, take: take)) }.disabled(!state.legalActions(for: 0).contains(.bank(give: give, take: take)))
             }
@@ -333,9 +347,9 @@ struct GameView: View {
     }
     private func buildPanel(_ state: GameState) -> some View {
         List {
-            buildChoice("Road", cost: .road, legal: state.legalActions(for: 0).contains { if case .road = $0 { return true }; return false }) { placement = .road }
-            buildChoice("Settlement", cost: .settlement, legal: state.legalActions(for: 0).contains { if case .settlement = $0 { return true }; return false }) { placement = .settlement }
-            buildChoice("City", cost: .city, legal: state.legalActions(for: 0).contains { if case .city = $0 { return true }; return false }) { placement = .city }
+            buildChoice("Road", cost: .road, legal: state.legalActions(for: 0).contains { if case .road = $0 { return true }; return false }) { selected = nil; placementDismissed = false; placement = .road }
+            buildChoice("Settlement", cost: .settlement, legal: state.legalActions(for: 0).contains { if case .settlement = $0 { return true }; return false }) { selected = nil; placementDismissed = false; placement = .settlement }
+            buildChoice("City", cost: .city, legal: state.legalActions(for: 0).contains { if case .city = $0 { return true }; return false }) { selected = nil; placementDismissed = false; placement = .city }
             buildChoice("Development card", cost: .development, legal: state.legalActions(for: 0).contains(.buyCard)) { store.send(.buyCard) }
         }.navigationTitle("Build").disabled(!store.inputEnabled)
     }
@@ -391,10 +405,21 @@ struct GameView: View {
             HStack { Button("Rematch") { store.start(difficulties: state.players.dropFirst().compactMap(\.difficulty), seed: UInt64.random(in: 1...UInt64.max), mode: .balanced) }; Button("Main menu") { store.menu() } }.buttonStyle(FrontierButton(primary: true))
         }.frontierPanel()
     }
+    private func preparePlacement(_ state: GameState) {
+        guard !placementDismissed, store.inputEnabled else { return }
+        switch state.phase {
+        case .setupSettlement: placement = .settlement
+        case .setupRoad, .freeRoads: placement = .road
+        case .robber: placement = .robber
+        case .actions: break
+        default: placement = nil
+        }
+    }
     private func refresh(_ state: GameState) {
-        switch state.phase { case .setupSettlement: placement = .settlement; case .setupRoad, .freeRoads: placement = .road; case .robber: placement = .robber; case .actions: break; default: placement = nil }
-        scene.select = { action in selected = action }
-        scene.update(state: state, placement: placement, preferences: store.preferences, reduceMotion: reduceMotion, events: store.lastEvents)
+        if let selected, !state.legalActions(for: 0).contains(selected) { self.selected = nil }
+        scene.select = { action in if store.inputEnabled { selected = action } }
+        scene.update(state: state, placement: placement, selected: selected, inputEnabled: store.inputEnabled,
+                     preferences: store.preferences, reduceMotion: reduceMotion, events: store.lastEvents)
     }
 }
 

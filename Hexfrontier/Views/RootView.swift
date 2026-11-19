@@ -127,5 +127,14 @@ struct RulesView: View {
         ("Unlimited bank", "Hexfrontier intentionally uses an unlimited resource bank. Every unblocked building receives its full production. Bank trades and Year of Plenty never run out. Your personal hand is still limited to resources you actually own."),
         ("Board controls", "Tap a highlighted road, intersection or terrain to select it. Drag to pan, pinch to zoom, or double-tap to reset. The Locations list offers the same legal choices without precise board tapping.")
     ]
-    var body: some View { List { ForEach(sections, id: \.0) { title, detail in Section(title) { Text(detail).font(.body) } } }.navigationTitle("Field guide") }
+    var body: some View {
+        List {
+            Section("Resources") {
+                ForEach(Resource.allCases, id: \.self) { resource in
+                    HStack { ResourceIcon(resource: resource); Text(resource.name) }
+                }
+            }
+            ForEach(sections, id: \.0) { title, detail in Section(title) { Text(detail).font(.body) } }
+        }.navigationTitle("Field guide")
+    }
 }

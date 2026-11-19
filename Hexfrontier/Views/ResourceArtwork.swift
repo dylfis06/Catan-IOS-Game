@@ -12,27 +12,74 @@ struct ResourceIcon: View {
 }
 
 struct TradeSummary: View {
+    @EnvironmentObject var store: GameStore
     let offer: TradeOffer
     let viewer: Int
     var body: some View {
         let terms = TradePerspective(offer: offer, viewer: viewer)
-        HStack(alignment: .top, spacing: 12) {
+        VStack(alignment: .leading, spacing: 10) {
             column("You Give", resources: terms.give, incoming: false)
             column("You Receive", resources: terms.receive, incoming: true)
         }.accessibilityIdentifier("tradeTerms-\(offer.id.map(String.init) ?? "legacy")")
     }
     private func column(_ title: String, resources: Resources, incoming: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 4) {
             Text(title).font(.caption.bold()).lineLimit(1)
             ForEach(Resource.allCases.filter { resources[$0] > 0 }, id: \.self) { resource in
-                HStack(spacing: 4) {
+                let current = store.state?.players[viewer].resources[resource] ?? 0
+                let projection = InventoryProjection(current: current, give: incoming ? 0 : resources[resource], receive: incoming ? resources[resource] : 0)
+                HStack(spacing: 6) {
                     ResourceIcon(resource: resource, size: 24)
                     Text(resource.name).lineLimit(1)
-                    Spacer(minLength: 0)
-                    Text("\(incoming ? "+" : "−")\(resources[resource])").monospacedDigit().bold().lineLimit(1)
-                        .foregroundStyle(incoming ? Color.green : Color.red)
-                }.font(.caption).accessibilityElement(children: .ignore)
-                    .accessibilityLabel("\(incoming ? "Receive" : "Give") \(resources[resource]) \(resource.name)")
+                    Spacer(minLength: 4)
+                    InventoryEquation(projection: projection, incoming: incoming)
+                }.font(.caption).accessibilityElement(children: .combine)
+                    .accessibilityLabel("\(title), \(resource.name), \(projection.equation)")
+            }
+        }
+    }
+}
+
+struct InventoryEquation: View {
+    let projection: InventoryProjection
+    let incoming: Bool
+    var body: some View {
+        Text(projection.equation).font(.system(.caption, design: .monospaced)).bold().lineLimit(1)
+            .foregroundStyle(projection.give == 0 && projection.receive == 0 ? Color.primary : incoming ? Color.green : Color.red)
+            .accessibilityLabel(projection.equation)
+    }
+}
+
+struct TradeQuantityRow: View {
+    let resource: Resource
+    let current: Int
+    let incoming: Bool
+    @Binding var quantity: Int
+    private var limit: Int { incoming ? max(0, Int.max - 1 - current) : max(0, current) }
+    private var projection: InventoryProjection {
+        InventoryProjection(current: current, give: incoming ? 0 : quantity, receive: incoming ? quantity : 0)
+    }
+    private var prefix: String { "\(incoming ? "receive" : "give")-\(resource.assetName)" }
+    private var identity: some View {
+        HStack(spacing: 5) { ResourceIcon(resource: resource, size: 24); Text(resource.name).font(.caption).lineLimit(1) }
+    }
+    private var equation: some View {
+        InventoryEquation(projection: projection, incoming: incoming).accessibilityIdentifier("equation-" + prefix)
+    }
+    private var controls: some View {
+        HStack(spacing: 0) {
+            Button { quantity = InventoryProjection.adjusted(quantity, increment: false, limit: limit) } label: { Image(systemName: "minus") }
+                .disabled(quantity <= 0).accessibilityLabel("Decrease \(resource.name) \(incoming ? "received" : "given")").accessibilityIdentifier("minus-" + prefix)
+            Button { quantity = InventoryProjection.adjusted(quantity, increment: true, limit: limit) } label: { Image(systemName: "plus") }
+                .disabled(quantity >= limit).accessibilityLabel("Increase \(resource.name) \(incoming ? "received" : "given")").accessibilityIdentifier("plus-" + prefix)
+        }.buttonStyle(CompactGameButton())
+    }
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) { identity; equation; controls }.fixedSize(horizontal: true, vertical: false)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack { identity; Spacer(); controls }
+                equation
             }
         }.frame(maxWidth: .infinity, alignment: .leading)
     }
