@@ -17,17 +17,19 @@ struct GameView: View {
     @State private var take = Resource.ore
     var body: some View {
         GeometryReader { geometry in
-            if let state = store.state {
-                board(state)
-                    .overlay(alignment: .top) { header(state).padding(8).background(overlayMeasure("top")) }
-                    .overlay(alignment: .bottom) { dock(state, landscape: geometry.size.width > geometry.size.height).padding(8).background(overlayMeasure("bottom")) }
+            if let state = store.displayState {
+                gameSurface(state, landscape: geometry.size.width > geometry.size.height)
                     .onPreferenceChange(BoardOverlayHeights.self) { heights in
-                        scene.setOverlayInsets(top: heights["top"] ?? 64, bottom: heights["bottom"] ?? 150)
+                        scene.setOverlayInsets(top: heights["top"] ?? 64, bottom: heights["bottom"] ?? 0)
                     }
                     .onAppear { refresh(state); showDecision(state) }
                     .onDisappear { scene.select = nil }
-                    .onChange(of: state.revision) { _, _ in selected = nil; bundle = Resources(); secondBundle = Resources(); refresh(state); showDecision(state) }
+                    .onChange(of: state.revision) { _, _ in confirmEnd = false; selected = nil; bundle = Resources(); secondBundle = Resources(); refresh(state); showDecision(state) }
+                    .onChange(of: store.presentedRevision) { _, _ in refresh(state) }
+                    .onChange(of: store.presenting) { _, presenting in if !presenting { showDecision(state) } }
+                    .onChange(of: sheet) { _, _ in confirmEnd = false }
                     .onChange(of: placement) { _, _ in refresh(state) }
+                    .onChange(of: store.preferences.speed) { _, _ in refresh(state) }
                     .onChange(of: store.preferences.highContrast) { _, _ in refresh(state) }
                     .onChange(of: store.preferences.showLabels) { _, _ in refresh(state) }
                     .onChange(of: store.preferences.reducedMotion) { _, _ in refresh(state) }
@@ -37,10 +39,12 @@ struct GameView: View {
                         NavigationStack {
                             Group {
                                 switch sheet {
-                                case "decision": ScrollView { controls(store.state ?? state).padding() }.navigationTitle("Your decision")
+                                case "decision": ScrollView { controls(store.displayState ?? state).padding() }.navigationTitle("Your decision")
                                 case "players": playerDetails(state)
+                                case "ports": portDetails(state)
                                 case "trade": tradePanel(state)
                                 case "cards": cardsPanel(state)
+                                case "build": buildPanel(state)
                                 case "history": List(Array(state.history.enumerated().reversed()), id: \.offset) { _, event in Text("\(state.players[event.player].name) · \(event.message)") }.navigationTitle("Expedition journal")
                                 case "settings": SettingsView()
                                 case "locations": locations(state)
@@ -49,9 +53,36 @@ struct GameView: View {
                             }.toolbar { ToolbarItem(placement: .topBarTrailing) { Button("Done") { sheet = nil } } }
                         }.tint(Theme.gold).presentationDetents([.medium, .large]).presentationDragIndicator(.visible)
                     }
-                    .confirmationDialog("End your turn?", isPresented: $confirmEnd, titleVisibility: .visible) { Button("End turn") { store.send(.endTurn) } }
             }
         }
+    }
+    @ViewBuilder private func gameSurface(_ state: GameState, landscape: Bool) -> some View {
+        if landscape {
+            HStack(spacing: 4) {
+                board(state).overlay(alignment: .top) { header(state).padding(8).background(overlayMeasure("top")) }
+                ScrollView { VStack(spacing: 6) { turnBanner(state); dock(state, landscape: false) } }
+                    .frame(width: 244)
+            }
+        } else {
+            board(state)
+                .overlay(alignment: .top) { VStack(spacing: 4) { header(state); turnBanner(state) }.padding(8).background(overlayMeasure("top")) }
+                .overlay(alignment: .bottom) { dock(state, landscape: false).padding(8).background(overlayMeasure("bottom")) }
+        }
+    }
+    private func turnBanner(_ state: GameState) -> some View {
+        HStack(spacing: 6) {
+            Circle().fill(Theme.players[store.announcedPlayer]).frame(width: 9, height: 9)
+            Text(store.announcement.isEmpty ? (state.active == 0 ? "Your Turn" : "\(state.players[state.active].name)'s Turn") : store.announcement)
+                .font(.caption.bold()).lineLimit(1).truncationMode(.tail)
+                .accessibilityIdentifier("turnAnnouncement").accessibilityAddTraits(.updatesFrequently)
+            if store.diceRolling {
+                TimelineView(.animation(minimumInterval: 0.09, paused: reduceMotion || store.preferences.reducedMotion)) { context in
+                    let face = Int(context.date.timeIntervalSinceReferenceDate * 10) % 6 + 1
+                    HStack(spacing: 3) { Image(systemName: "die.face.\(face).fill"); Image(systemName: "die.face.\((face + 2) % 6 + 1).fill") }.accessibilityLabel("Dice rolling")
+                }
+            }
+        }.padding(8).frame(maxWidth: .infinity, alignment: .leading)
+            .background(Theme.panel.opacity(0.96), in: RoundedRectangle(cornerRadius: 12))
     }
     private func overlayMeasure(_ key: String) -> some View {
         GeometryReader { proxy in Color.clear.preference(key: BoardOverlayHeights.self, value: [key: proxy.size.height]) }
@@ -68,8 +99,9 @@ struct GameView: View {
                                 Circle().fill(Theme.players[p]).frame(width: 8, height: 8)
                                 Text(state.players[p].name).frame(maxWidth: 74)
                                 Text("\(state.score(p, hidden: p == 0 || state.winner != nil)) VP").monospacedDigit()
+                                Label("\(state.players[p].resources.total)", systemImage: "rectangle.on.rectangle").font(.caption).monospacedDigit()
                             }
-                        }.accessibilityLabel("\(state.players[p].name), \(state.score(p, hidden: p == 0 || state.winner != nil)) victory points\(state.active == p ? ", current turn" : "")")
+                        }.accessibilityLabel("\(state.players[p].name), \(state.score(p, hidden: p == 0 || state.winner != nil)) victory points, \(state.players[p].resources.total) resource cards\(state.active == p ? ", current turn" : "")")
                         .overlay(RoundedRectangle(cornerRadius: 12).stroke(state.active == p ? Theme.players[p] : .clear))
                     }
                 }
@@ -78,7 +110,7 @@ struct GameView: View {
                 Button("Field guide") { sheet = "rules" }
                 Button("Settings") { sheet = "settings" }
                 Button("Journal") { sheet = "history" }
-                Button("Players & awards") { sheet = "players" }
+                Button("Players & awards") { sheet = "players" }; Button("Ports") { sheet = "ports" }
                 Button("Reset camera") { scene.resetCamera() }
             } label: { Image(systemName: "ellipsis") }.accessibilityLabel("Game options")
         }.buttonStyle(CompactGameButton()).lineLimit(1).truncationMode(.tail)
@@ -93,10 +125,20 @@ struct GameView: View {
             }
         }.navigationTitle("Players & awards")
     }
+    private func portDetails(_ state: GameState) -> some View {
+        List(Array(state.board.ports.enumerated()), id: \.offset) { _, port in
+            let edge = state.board.edges[port.edge]
+            HStack {
+                if let r = port.resource { ResourceIcon(resource: r); Text("Two \(r.name.lowercased()) for one resource") }
+                else { Text("Three of one resource for one resource") }
+            }.accessibilityElement(children: .combine)
+            Text("Coastal intersections \(edge.a + 1) and \(edge.b + 1)").font(.caption)
+        }.navigationTitle("Ports")
+    }
     private func board(_ state: GameState) -> some View {
         SpriteView(scene: scene, options: [.allowsTransparency])
             .accessibilityIdentifier("gameBoard")
-            .accessibilityLabel("Island game board. Use Locations for accessible placement choices.")
+            .accessibilityLabel("Island game board. Use Locations for placement choices and Ports in Game options for accessible port rates.")
     }
     private func dock(_ state: GameState, landscape: Bool) -> some View {
         VStack(spacing: 6) {
@@ -108,17 +150,17 @@ struct GameView: View {
                 Spacer(minLength: 0)
                 if store.busy { ProgressView().tint(Theme.gold) }
                 if !state.dice.isEmpty {
-                    Text(state.dice.map { String($0) }.joined(separator: "+")).font(.subheadline.monospacedDigit().bold())
+                    Text(state.dice.map { String($0) }.joined(separator: "+") + "=\(state.dice.reduce(0, +))").font(.subheadline.monospacedDigit().bold())
                         .accessibilityLabel("Dice: \(state.dice.reduce(0, +))")
                 }
             }
             if landscape {
                 HStack(spacing: 12) {
-                    ResourceStrip(hand: state.players[0].resources, compact: true).frame(maxWidth: 230)
+                    ResourceStrip(hand: state.players[0].resources, compact: true, delta: store.ownDelta, speed: store.preferences.speed, reducedMotion: reduceMotion || store.preferences.reducedMotion).frame(maxWidth: 230)
                     dockActions(state)
                 }
             } else {
-                ResourceStrip(hand: state.players[0].resources, compact: true)
+                ResourceStrip(hand: state.players[0].resources, compact: true, delta: store.ownDelta, speed: store.preferences.speed, reducedMotion: reduceMotion || store.preferences.reducedMotion)
                 dockActions(state)
             }
         }.buttonStyle(CompactGameButton()).lineLimit(1).truncationMode(.tail)
@@ -130,7 +172,7 @@ struct GameView: View {
             } else if store.humanDecision {
                 switch state.phase {
                 case .setupSettlement, .setupRoad, .robber, .freeRoads, .preRoll, .actions:
-                    VStack(spacing: 6) { humanControls(state) }
+                    VStack(spacing: 6) { humanControls(state) }.disabled(!store.inputEnabled)
                 default:
                     Button(state.phase == .trade ? "Review trade" : "Choose resources / player") { sheet = "decision" }
                         .accessibilityIdentifier("reviewDecision")
@@ -141,7 +183,7 @@ struct GameView: View {
     }
     private func showDecision(_ state: GameState) {
         let expanded: [Phase] = [.discard, .steal, .monopoly, .plenty, .trade, .gameOver]
-        if expanded.contains(state.phase) && (store.humanDecision || state.winner != nil) {
+        if !store.presenting && expanded.contains(state.phase) && (store.humanDecision || state.winner != nil) {
             sheet = "decision"
         } else if sheet == "decision" && state.broadcastTrade == nil { sheet = nil }
     }
@@ -153,8 +195,7 @@ struct GameView: View {
                 HStack { Circle().fill(Theme.players[state.decisionPlayer]).frame(width: 8, height: 8); Text("\(state.players[state.decisionPlayer].name) · \(state.phase.label)").font(.subheadline.bold()); if store.busy { ProgressView().tint(Theme.gold) } }
                 ResourceStrip(hand: state.players[0].resources)
                 if let group = state.broadcastTrade { broadcastResponses(state, group) }
-                if let event = store.lastEvents.last { Text("\(state.players[event.player].name) · \(event.message)").font(.caption).foregroundStyle(Theme.gold).accessibilityAddTraits(.updatesFrequently) }
-                if store.humanDecision { humanControls(state) }
+                if store.humanDecision { humanControls(state).disabled(!store.inputEnabled) }
                 else { Text("Your rivals are considering their next move.").font(.caption).foregroundStyle(.secondary) }
             }
         }
@@ -170,16 +211,19 @@ struct GameView: View {
             HStack { Button("Roll dice") { store.send(.roll) }.buttonStyle(CompactGameButton(primary: true)).accessibilityIdentifier("rollDice"); Button("Cards") { sheet = "cards" }.buttonStyle(CompactGameButton()) }
         case .actions:
             HStack(spacing: 6) {
-                Menu("Build") {
-                    Button("Road · Lumber + Brick") { placement = .road }.disabled(!legal.contains { if case .road = $0 { return true }; return false })
-                    Button("Settlement · Lumber + Brick + Wool + Grain") { placement = .settlement }.disabled(!legal.contains { if case .settlement = $0 { return true }; return false })
-                    Button("City · 3 Ore + 2 Grain") { placement = .city }.disabled(!legal.contains { if case .city = $0 { return true }; return false })
-                    Button("Development · Ore + Wool + Grain") { store.send(.buyCard) }.disabled(!legal.contains(.buyCard))
-                }.buttonStyle(CompactGameButton(primary: true))
+                Button("Build") { sheet = "build" }.buttonStyle(CompactGameButton(primary: true))
                 Button("Trade") { bundle = Resources(); secondBundle = Resources(); recipient = -1; sheet = "trade" }.buttonStyle(CompactGameButton())
                 Button("Cards") { sheet = "cards" }.buttonStyle(CompactGameButton())
-                Button { if store.preferences.confirmEnd { confirmEnd = true } else { store.send(.endTurn) } } label: { Image(systemName: "arrow.right") }.buttonStyle(CompactGameButton()).accessibilityLabel("End turn")
+
             }
+            Button {
+                if confirmEnd { confirmEnd = false; store.send(.endTurn) }
+                else { confirmEnd = true }
+            } label: { Text(confirmEnd ? "Are you sure?" : "End Turn").frame(width: 140).lineLimit(1) }
+                .buttonStyle(CompactGameButton(danger: confirmEnd)).accessibilityIdentifier("endTurn")
+                .accessibilityLabel(confirmEnd ? "Are you sure?" : "End turn")
+                .disabled(!legal.contains(.endTurn) || !store.inputEnabled)
+                .animation(reduceMotion || store.preferences.reducedMotion ? nil : .easeInOut(duration: 0.18), value: confirmEnd)
             if placement != nil { selectionPanel() }
         case .discard:
             Text("Choose \(state.discards[0] ?? 0) cards to return (selected \(bundle.total)).").font(.subheadline)
@@ -190,21 +234,24 @@ struct GameView: View {
         case .monopoly:
             ForEach(Resource.allCases, id: \.self) { r in Button("Collect \(r.name)") { store.send(.monopoly(r)) }.buttonStyle(CompactGameButton()) }
         case .plenty:
-            Text("Choose \(min(2, state.bank.total)) bank cards (selected \(bundle.total)).").font(.subheadline)
-            resourceSelection($bundle, limits: state.bank)
-            Button("Collect cards") { store.send(.plenty(bundle)) }.buttonStyle(CompactGameButton(primary: true)).disabled(bundle.total != min(2, state.bank.total))
+            Text("Choose 2 resources (selected \(bundle.total)).").font(.subheadline)
+            resourceSelection($bundle, limits: Resources(2, 2, 2, 2, 2))
+            Button("Collect cards") { store.send(.plenty(bundle)) }.buttonStyle(CompactGameButton(primary: true)).disabled(bundle.total != 2)
         case .trade:
             if let offer = state.trade, state.decisionPlayer == 0 {
-                Text("\(state.players[offer.proposer].name) offers \(offer.give.description) for your \(offer.take.description).").font(.subheadline)
-                HStack { Button("Accept") { store.send(.respond(accept: true)) }.disabled(!state.legalActions(for: 0).contains(.respond(accept: true))).accessibilityIdentifier("acceptTrade"); Button("Decline") { store.send(.respond(accept: false)) } }.buttonStyle(CompactGameButton(primary: true))
+                if state.broadcastTrade == nil {
+                    Text("Offer from \(state.players[offer.proposer].name)").font(.headline)
+                    TradeSummary(offer: offer, viewer: 0)
+                }
+                HStack { Button("Accept") { store.send(.respond(accept: true), expectedRevision: state.revision, tradeID: offer.id) }.disabled(!state.legalActions(for: 0).contains(.respond(accept: true))).accessibilityIdentifier("acceptTrade"); Button("Decline") { store.send(.respond(accept: false), expectedRevision: state.revision, tradeID: offer.id) } }.buttonStyle(CompactGameButton(primary: true))
                 let missing = offer.take.missing(from: state.players[0].resources)
                 if missing.total > 0 { Text("Missing: \(missing.description)").foregroundStyle(.secondary).accessibilityIdentifier("tradeMissing") }
                 if !state.players[offer.proposer].resources.contains(offer.give) { Text("The proposer no longer has the offered resources.").foregroundStyle(.secondary) }
                 if offer.counters < 2 {
                     DisclosureGroup("Counteroffer") {
-                        Text("You give"); resourceSelection($bundle, limits: state.players[0].resources)
-                        Text("You request"); resourceSelection($secondBundle, limits: Resources(19, 19, 19, 19, 19))
-                        Button("Send counteroffer") { store.send(.counter(give: bundle, take: secondBundle)) }.buttonStyle(CompactGameButton()).disabled(!validExchange || !state.players[0].resources.contains(bundle))
+                        Text("You Give"); resourceSelection($bundle, limits: state.players[0].resources, sign: -1)
+                        Text("You Receive"); resourceSelection($secondBundle, limits: nil, sign: 1)
+                        Button("Send counteroffer") { store.send(.counter(give: bundle, take: secondBundle), expectedRevision: state.revision, tradeID: offer.id) }.buttonStyle(CompactGameButton()).disabled(!validExchange || !state.players[0].resources.contains(bundle))
                     }
                 }
             }
@@ -214,19 +261,19 @@ struct GameView: View {
     private func broadcastResponses(_ state: GameState, _ group: BroadcastTrade) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(group.complete ? "Choose one trade" : "Collecting replies").font(.headline)
-            Text("Only the chosen trade will exchange resources. All other responses close immediately.").font(.caption)
+            TradeSummary(offer: TradeOffer(proposer: group.proposer, responder: group.recipients[0], give: group.give, take: group.take, id: group.id), viewer: 0)
+            Text("Choose one response. No cards move until you choose.").font(.caption)
             ForEach(group.recipients, id: \.self) { player in
                 if let response = group.responses.first(where: { $0.player == player }) {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("\(state.players[player].name): \(response.reply.rawValue.capitalized)").bold()
                         if response.reply != .declined {
                             let giving = response.offer.proposer == group.proposer ? response.offer.give : response.offer.take
-                            let receiving = response.offer.proposer == group.proposer ? response.offer.take : response.offer.give
-                            Text("Give \(giving.description) · Receive \(receiving.description)")
+                            if response.reply == .countered { TradeSummary(offer: response.offer, viewer: 0) }
                             let missing = giving.missing(from: state.players[group.proposer].resources)
                             if missing.total > 0 { Text("Missing: \(missing.description)").foregroundStyle(.secondary) }
                             if group.complete && store.humanDecision {
-                                Button("Trade with \(state.players[player].name)") { store.send(.chooseTrade(player: player)) }
+                                Button("Trade with \(state.players[player].name)") { store.send(.chooseTrade(player: player), expectedRevision: state.revision, tradeID: group.id) }
                                     .buttonStyle(FrontierButton(primary: true))
                                     .disabled(!state.legalActions(for: 0).contains(.chooseTrade(player: player)))
                                     .accessibilityIdentifier("chooseTrade\(player)")
@@ -236,9 +283,9 @@ struct GameView: View {
                 } else { Text("\(state.players[player].name): Waiting") }
             }
             if group.complete && store.humanDecision {
-                Button("Close without trading") { store.send(.cancelTrade) }.buttonStyle(FrontierButton())
+                Button("Close without trading") { store.send(.cancelTrade, expectedRevision: state.revision, tradeID: group.id) }.buttonStyle(FrontierButton())
             }
-        }.accessibilityIdentifier("tradeResponses")
+        }.accessibilityIdentifier("tradeResponses").disabled(!store.inputEnabled)
     }
     private var validExchange: Bool { bundle.total > 0 && secondBundle.total > 0 && Resource.allCases.allSatisfy { bundle[$0] == 0 || secondBundle[$0] == 0 } }
     private func selectionPanel() -> some View {
@@ -249,11 +296,16 @@ struct GameView: View {
             Button("Confirm") { if let selected { store.send(selected); self.selected = nil; if store.state?.phase == .actions { placement = nil } } }.buttonStyle(CompactGameButton(primary: true)).disabled(selected == nil)
         }
     }
-    private func resourceSelection(_ value: Binding<Resources>, limits: Resources) -> some View {
+    private func resourceSelection(_ value: Binding<Resources>, limits: Resources?, sign: Int = 0) -> some View {
         VStack(spacing: 2) {
             ForEach(Resource.allCases, id: \.self) { r in
-                Stepper(value: Binding(get: { value.wrappedValue[r] }, set: { value.wrappedValue[r] = $0 }), in: 0...max(0, limits[r])) {
-                    Label("\(r.name): \(value.wrappedValue[r]) / \(limits[r])", systemImage: r.symbol).font(.caption)
+                Stepper(value: Binding(get: { value.wrappedValue[r] }, set: { value.wrappedValue[r] = $0 }), in: 0...max(0, limits?[r] ?? max(99, value.wrappedValue[r] + 1))) {
+                    HStack(spacing: 6) {
+                        ResourceIcon(resource: r, size: 26)
+                        Text(r.name).lineLimit(1)
+                        Text("\(sign > 0 ? "+" : sign < 0 ? "−" : "")\(value.wrappedValue[r])")
+                            .monospacedDigit().foregroundStyle(sign > 0 ? Color.green : sign < 0 ? Color.red : Color.primary)
+                    }.font(.caption).accessibilityLabel("\(r.name), \(sign < 0 ? "give" : "receive") \(value.wrappedValue[r])")
                 }.frame(minHeight: 40)
             }
         }
@@ -262,21 +314,40 @@ struct GameView: View {
         Form {
             Section("Bank & ports") {
                 Picker("Give", selection: $give) { ForEach(Resource.allCases, id: \.self) { Text("\($0.name) (\(state.ratio(0, resource: $0)):1)").tag($0) } }
-                Picker("Receive", selection: $take) { ForEach(Resource.allCases, id: \.self) { Text("\($0.name) · \(state.bank[$0]) in bank").tag($0) } }
-                Button("Give \(state.ratio(0, resource: give)) \(give.name) → Take 1 \(take.name)") { store.send(.bank(give: give, take: take)) }.disabled(!state.legalActions(for: 0).contains(.bank(give: give, take: take)))
+                Picker("Receive", selection: $take) { ForEach(Resource.allCases, id: \.self) { Text($0.name).tag($0) } }
+                HStack {
+                    VStack(alignment: .leading) { Text("You Give"); ResourceCost(resources: .one(give, state.ratio(0, resource: give)), sign: -1) }
+                    Spacer()
+                    VStack(alignment: .leading) { Text("You Receive"); ResourceCost(resources: .one(take), sign: 1) }
+                }.font(.caption).lineLimit(1)
+                Button("Exchange with bank") { store.send(.bank(give: give, take: take)) }.disabled(!state.legalActions(for: 0).contains(.bank(give: give, take: take)))
             }
             Section("Negotiate with rivals") {
                 Picker("Rival", selection: $recipient) { Text("All").tag(-1); ForEach(1..<state.players.count, id: \.self) { Text(state.players[$0].name).tag($0) } }.pickerStyle(.menu).accessibilityIdentifier("tradeRecipient")
                 Text("All collects replies before you choose one exchange. No resources move until you choose.").font(.caption)
-                Text("You give").font(.headline); resourceSelection($bundle, limits: state.players[0].resources)
-                Text("You request").font(.headline); resourceSelection($secondBundle, limits: Resources(19, 19, 19, 19, 19))
-                Button("Propose trade") { let offer: GameAction = recipient == -1 ? .offerAll(give: bundle, take: secondBundle) : .offer(to: recipient, give: bundle, take: secondBundle); sheet = nil; store.send(offer) }.disabled(!validExchange || !state.players[0].resources.contains(bundle) || state.offersThisTurn >= 8)
+                Text("You Give").font(.headline); resourceSelection($bundle, limits: state.players[0].resources, sign: -1)
+                Text("You Receive").font(.headline); resourceSelection($secondBundle, limits: nil, sign: 1)
+                Button("Propose trade") { let offer: GameAction = recipient == -1 ? .offerAll(give: bundle, take: secondBundle) : .offer(to: recipient, give: bundle, take: secondBundle); sheet = nil; store.send(offer, expectedRevision: state.revision) }.disabled(!validExchange || !state.players[0].resources.contains(bundle) || state.offersThisTurn >= 8)
             }
-        }.navigationTitle("Trading post")
+        }.navigationTitle("Trading post").disabled(!store.inputEnabled)
+    }
+    private func buildPanel(_ state: GameState) -> some View {
+        List {
+            buildChoice("Road", cost: .road, legal: state.legalActions(for: 0).contains { if case .road = $0 { return true }; return false }) { placement = .road }
+            buildChoice("Settlement", cost: .settlement, legal: state.legalActions(for: 0).contains { if case .settlement = $0 { return true }; return false }) { placement = .settlement }
+            buildChoice("City", cost: .city, legal: state.legalActions(for: 0).contains { if case .city = $0 { return true }; return false }) { placement = .city }
+            buildChoice("Development card", cost: .development, legal: state.legalActions(for: 0).contains(.buyCard)) { store.send(.buyCard) }
+        }.navigationTitle("Build").disabled(!store.inputEnabled)
+    }
+    private func buildChoice(_ title: String, cost: Resources, legal: Bool, action: @escaping () -> Void) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Button(title) { sheet = nil; action() }.disabled(!legal)
+            ResourceCost(resources: cost)
+        }.padding(.vertical, 4)
     }
     private func cardsPanel(_ state: GameState) -> some View {
         List {
-            Section { Text("Play one action card per turn. Newly purchased cards wait until your next turn. Victory points count immediately.") }
+            Section { ResourceCost(resources: .development); Text("Play one action card per turn. Newly purchased cards wait until your next turn. Victory points count immediately.") }
             ForEach(DevelopmentCard.allCases, id: \.self) { kind in
                 let count = state.players[0].cards.filter { $0.kind == kind }.count
                 if count > 0 {

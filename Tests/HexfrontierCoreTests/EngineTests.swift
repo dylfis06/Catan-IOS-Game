@@ -5,7 +5,7 @@ func fixture(_ count: Int = 3, seed: UInt64 = 42) throws -> GameState {
     try GameState(players: (0..<count).map { Player(name: "Player \($0)", difficulty: .medium) }, seed: seed)
 }
 func grant(_ cards: Resources, _ player: Int, _ state: inout GameState) {
-    state.bank = state.bank - cards; state.players[player].resources = state.players[player].resources + cards
+    state.players[player].resources = state.players[player].resources + cards
 }
 func giveCard(_ kind: DevelopmentCard, _ state: inout GameState, bought: Int = 0) {
     state.deck.remove(at: state.deck.firstIndex(of: kind)!); state.players[state.active].cards.append(HeldCard(kind, turn: bought))
@@ -92,7 +92,7 @@ final class EngineTests: XCTestCase {
         var engine = GameEngine(state: state)
         try engine.apply(.city(0), by: 0)
         XCTAssertEqual(engine.state.score(0), 2); XCTAssertEqual(engine.state.buildingCount(0, city: false), 0)
-        XCTAssertEqual(engine.state.players[0].resources.total, 0); XCTAssertEqual(engine.state.bank, Resources(19,19,19,19,19))
+        XCTAssertEqual(engine.state.players[0].resources.total, 0); XCTAssertEqual(engine.state.bank, .unlimited)
         XCTAssertThrowsError(try engine.apply(.city(0), by: 0))
     }
     func testRoadConnectivityAndBlockedBuilding() throws {
@@ -231,9 +231,8 @@ final class EngineTests: XCTestCase {
     }
     func testAIHasNoHiddenInformation() throws {
         var a = try actionFixture(); grant(Resources(0,3), 1, &a)
-        var b = a; b.players[1].resources = Resources(0,0,0,0,3); b.bank = Resources(19,19,19,19,16)
+        var b = a; b.players[1].resources = Resources(0,0,0,0,3)
         // Bank supply is public, so equalize its observable field for this strategy isolation test.
-        b.bank = a.bank
         for difficulty in Difficulty.allCases {
             XCTAssertEqual(AIPlayer.choose(AIObservation(state: a, player: 0), difficulty: difficulty), AIPlayer.choose(AIObservation(state: b, player: 0), difficulty: difficulty))
         }

@@ -36,21 +36,21 @@ final class ProductionAndRoadTests: XCTestCase {
             XCTAssertEqual(e.state.players[0].resources[r], blocked ? 0 : (city ? 2 : 1))
         } }
     }
-    func testShortageMultipleRecipientsReceiveNothing() throws {
+    func testUnlimitedProductionPaysEveryRecipient() throws {
         var s = try actionFixture()
         let tile = s.board.hexes.first { $0.number == 2 }!, r = tile.resource!
         s.buildings[tile.vertices[0]] = Building(owner: 0); s.buildings[tile.vertices[3]] = Building(owner: 1)
         grant(.one(r, 18), 2, &s); rollState(2, &s)
         var e = GameEngine(state: s); try e.apply(.roll, by: 0)
-        XCTAssertEqual(e.state.players[0].resources[r], 0); XCTAssertEqual(e.state.players[1].resources[r], 0); XCTAssertEqual(e.state.bank[r], 1)
+        XCTAssertEqual(e.state.players[0].resources[r], 1); XCTAssertEqual(e.state.players[1].resources[r], 1)
     }
-    func testSoleRecipientReceivesRemainingSupply() throws {
+    func testUnlimitedProductionPaysFullCityYield() throws {
         var s = try actionFixture()
         let tile = s.board.hexes.first { $0.number == 2 }!, r = tile.resource!
         s.buildings[tile.vertices[0]] = Building(owner: 0, city: true)
         grant(.one(r, 18), 2, &s); rollState(2, &s)
         var e = GameEngine(state: s); try e.apply(.roll, by: 0)
-        XCTAssertEqual(e.state.players[0].resources[r], 1); XCTAssertEqual(e.state.bank[r], 0)
+        XCTAssertEqual(e.state.players[0].resources[r], 2)
     }
     func testRandomTheftEligibilityAndConservation() throws {
         var s = try actionFixture(); s.phase = .robber
@@ -103,7 +103,7 @@ final class ProductionAndRoadTests: XCTestCase {
         s = try actionFixture(); giveCard(.plenty, &s)
         grant(Resources(19,19,19,19,18), 1, &s)
         e = GameEngine(state: s); try e.apply(.play(.plenty), by: 0)
-        XCTAssertThrowsError(try e.apply(.plenty(.one(.ore, 2)), by: 0))
-        try e.apply(.plenty(.one(.ore)), by: 0); XCTAssertEqual(e.state.bank.total, 0)
+        XCTAssertThrowsError(try e.apply(.plenty(.one(.ore)), by: 0))
+        try e.apply(.plenty(.one(.ore, 2)), by: 0); XCTAssertEqual(e.state.players[0].resources[.ore], 2)
     }
 }

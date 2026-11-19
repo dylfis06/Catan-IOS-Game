@@ -49,7 +49,6 @@ final class BroadcastTradeTests: XCTestCase {
     func testInsufficientResponseAndCounterAreAtomic() throws {
         var engine = try prepared(3)
         var state = engine.state
-        state.bank = state.bank + state.players[1].resources
         state.players[1].resources = Resources()
         engine = GameEngine(state: state)
         XCTAssertFalse(state.legalActions(for: 1).contains(.respond(accept: true)))
@@ -68,7 +67,6 @@ final class BroadcastTradeTests: XCTestCase {
             try engine.apply(.respond(accept: true), by: 1)
             try engine.apply(.respond(accept: false), by: 2)
             var state = engine.state
-            state.bank = state.bank + state.players[depleted].resources
             state.players[depleted].resources = Resources()
             engine = GameEngine(state: state)
             XCTAssertFalse(state.legalActions(for: 0).contains(.chooseTrade(player: 1)))

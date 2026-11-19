@@ -72,7 +72,7 @@ struct SetupView: View {
                 Text("Balanced boards separate the most productive number tokens. A seed lets you revisit the same island.").font(.caption).foregroundStyle(.secondary)
             }
             Section {
-                Toggle("Fast animations", isOn: $store.preferences.fastAnimations)
+                PlaybackSpeedPicker()
                 Button("Begin expedition") {
                     let chosen: UInt64
                     if seed.isEmpty { chosen = UInt64.random(in: 1...UInt64.max) }
@@ -88,7 +88,7 @@ struct SettingsView: View {
     @EnvironmentObject var store: GameStore
     var body: some View {
         Form {
-            Section("Pace & feedback") { Toggle("Fast animations", isOn: $store.preferences.fastAnimations); Toggle("Haptics", isOn: $store.preferences.haptics); Toggle("Confirm end turn", isOn: $store.preferences.confirmEnd) }
+            Section("Pace & feedback") { PlaybackSpeedPicker(); Toggle("Haptics", isOn: $store.preferences.haptics) }
             Section("Original sound cues") { Toggle("Mute", isOn: $store.preferences.muted); Slider(value: $store.preferences.soundVolume, in: 0...1) { Text("Sound effects volume") }.accessibilityLabel("Sound effects volume") }
             Section("Accessibility") { Toggle("High contrast", isOn: $store.preferences.highContrast); Toggle("Reduce motion", isOn: $store.preferences.reducedMotion); Toggle("Terrain labels", isOn: $store.preferences.showLabels); Toggle("Rule hints", isOn: $store.preferences.hints); Slider(value: $store.preferences.zoomSensitivity, in: 0.5...2) { Text("Zoom sensitivity") } }
             Section { Text("System Reduce Motion is also respected. Player pieces use both color and numbered badges. Original synthesized sound cues follow the device’s silent mode. Background music is not included.").font(.caption) }
@@ -118,13 +118,13 @@ struct RulesView: View {
         ("Your goal", "Reach 10 points on your own turn. Settlements score 1, cities score 2, and the road and army awards score 2 each. Hidden victory cards also count."),
         ("A new island", "Place a settlement and a connected road, then repeat in reverse player order. Keep at least one empty intersection between buildings. Your second settlement provides starting resources."),
         ("Production", "Roll two dice. Every matching terrain produces for adjacent buildings: one card for a settlement, two for a city. The robber blocks its terrain. Pips show how often a number is expected to roll."),
-        ("Build", "A road costs lumber and brick. A settlement costs lumber, brick, wool and grain. A city costs two grain and three ore. Choose a build, tap a highlighted location, then confirm."),
+        ("Build", "A road costs wood and brick. A settlement costs wood, brick, wool and wheat. A city costs two wheat and three ore. Choose a build, tap a highlighted location, then confirm."),
         ("Trading & ports", "On your turn exchange cards with the bank or propose a deal to a rival. Standard bank trades cost four of one resource. A coastal building can unlock a 3:1 port or a specialized 2:1 port. Roads alone do not grant port access."),
-        ("Development", "Pay wool, grain and ore to draw a card. Play at most one older action card each turn, even before rolling. A Knight moves the robber; Road Building grants up to two roads; Monopoly collects one resource from rivals; Year of Plenty takes two available bank cards. Victory cards score privately, including on the purchase turn."),
+        ("Development", "Pay wool, wheat and ore to draw a card. Play at most one older action card each turn, even before rolling. A Knight moves the robber; Road Building grants up to two roads; Monopoly collects one resource from rivals; Year of Plenty takes any two resources. Victory cards score privately, including on the purchase turn."),
         ("The robber", "On seven, anyone holding more than seven cards returns half, rounded down. Then move the robber to another terrain and choose an adjacent rival to lose a random card. Knights skip discarding."),
         ("Longest Road", "The longest uninterrupted route of at least five roads earns two points. Branches do not add together; each road counts once. Rival buildings break routes. A tie keeps the existing holder; a broken route can leave the award unclaimed."),
         ("Largest Army", "Play three Knights to claim the army award. A rival must play strictly more to take it."),
-        ("Bank limits", "There are 19 cards of each resource. If production cannot supply multiple entitled players, none receive that resource. A sole entitled player receives what remains."),
+        ("Unlimited bank", "Hexfrontier intentionally uses an unlimited resource bank. Every unblocked building receives its full production. Bank trades and Year of Plenty never run out. Your personal hand is still limited to resources you actually own."),
         ("Board controls", "Tap a highlighted road, intersection or terrain to select it. Drag to pan, pinch to zoom, or double-tap to reset. The Locations list offers the same legal choices without precise board tapping.")
     ]
     var body: some View { List { ForEach(sections, id: \.0) { title, detail in Section(title) { Text(detail).font(.body) } } }.navigationTitle("Field guide") }

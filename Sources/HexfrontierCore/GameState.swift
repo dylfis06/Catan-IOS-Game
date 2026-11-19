@@ -3,7 +3,9 @@ import Foundation
 public struct GameState: Codable, Equatable, Sendable {
     public var board: Board
     public var players: [Player]
-    public var bank = Resources(19, 19, 19, 19, 19)
+    public var bank: BankSupply { .unlimited }
+    public var tradeAttempts: [TradeAttempt]?
+    public var lastCommandID: String?
     public var buildings: [Int: Building] = [:]
     public var roads: [Int: Int] = [:]
     public var random: SeededRandom
@@ -108,16 +110,11 @@ public struct GameState: Codable, Equatable, Sendable {
         case .freeRoads: return board.edges.indices.filter { canRoad($0, player: player) }.map(GameAction.road) + [.finishRoads]
         case .monopoly: return Resource.allCases.map(GameAction.monopoly)
         case .plenty:
-            let count = min(2, bank.total)
-            if count == 0 { return [.plenty(Resources())] }
             var result: [GameAction] = []
-            for r in Resource.allCases where bank[r] > 0 {
-                if count == 1 { result.append(.plenty(.one(r))); continue }
-                for s in Resource.allCases where s.rawValue >= r.rawValue {
-                    let bundle = Resources.one(r) + .one(s)
-                    if bank.contains(bundle) { result.append(.plenty(bundle)) }
-                }
-            }; return result
+            for r in Resource.allCases {
+                for t in Resource.allCases where t.rawValue >= r.rawValue { result.append(.plenty(.one(r) + .one(t))) }
+            }
+            return result
         case .trade:
             if let broadcastTrade, broadcastTrade.complete {
                 return [.cancelTrade] + broadcastTrade.responses.filter {
@@ -137,7 +134,7 @@ public struct GameState: Codable, Equatable, Sendable {
             }
             if hand.contains(.development), !deck.isEmpty { actions.append(.buyCard) }
             for r in Resource.allCases where hand[r] >= ratio(player, resource: r) {
-                for s in Resource.allCases where s != r && bank[s] > 0 { actions.append(.bank(give: r, take: s)) }
+                for s in Resource.allCases where s != r { actions.append(.bank(give: r, take: s)) }
             }
             return actions + playableCards(player).map(GameAction.play)
         case .discard, .gameOver: return []
@@ -152,7 +149,7 @@ public struct GameState: Codable, Equatable, Sendable {
     public func validate(includeBoard: Bool = true) throws {
         guard (3...4).contains(players.count), players.indices.contains(active), board.hexes.count == 19,
               board.vertices.count == 54, board.edges.count == 72, board.ports.count == 9,
-              board.hexes.indices.contains(robber), bank.isValid, players.allSatisfy({ $0.resources.isValid }) else { throw RuleError("Invalid game state.") }
+              board.hexes.indices.contains(robber), players.allSatisfy({ $0.resources.isValid }) else { throw RuleError("Invalid game state.") }
         if includeBoard { try board.validate() }
         guard turn >= 0, revision >= 0, (0...8).contains(offersThisTurn), (0...2).contains(freeRoads),
               setupOrder.count == players.count * 2, setupOrder.allSatisfy({ players.indices.contains($0) }),
@@ -183,21 +180,26 @@ public struct GameState: Codable, Equatable, Sendable {
             else { throw RuleError("Invalid broadcast trade.") }
             for response in group.responses {
                 let offer = response.offer
-                let original = TradeOffer(proposer: active, responder: response.player, give: group.give, take: group.take)
+                let original = TradeOffer(proposer: active, responder: response.player, give: group.give, take: group.take, id: group.id)
                 guard (response.reply == .countered
                        ? offer.proposer == response.player && offer.responder == active && offer.counters == 1
                        : offer == original),
-                      offer.give.isValid, offer.take.isValid, offer.give.total > 0, offer.take.total > 0,
+                      offer.id == group.id, offer.give.isValid, offer.take.isValid, offer.give.total > 0, offer.take.total > 0,
                       Resource.allCases.allSatisfy({ offer.give[$0] == 0 || offer.take[$0] == 0 })
                 else { throw RuleError("Invalid broadcast response.") }
             }
             if !group.complete {
-                guard trade == TradeOffer(proposer: active, responder: recipients[group.responses.count], give: group.give, take: group.take)
+                guard trade == TradeOffer(proposer: active, responder: recipients[group.responses.count], give: group.give, take: group.take, id: group.id)
                 else { throw RuleError("Invalid broadcast recipient.") }
             }
         }
+        if let attempts = tradeAttempts {
+            guard attempts.count <= 32, attempts.allSatisfy({ players.indices.contains($0.proposer)
+                && players.indices.contains($0.responder) && $0.proposer != $0.responder
+                && $0.turn >= 0 && $0.turn <= turn && $0.give.isValid && $0.take.isValid })
+            else { throw RuleError("Invalid saved trade memory.") }
+        }
         guard history.allSatisfy({ players.indices.contains($0.player) && ($0.otherPlayer.map { players.indices.contains($0) } ?? true) }) else { throw RuleError("Invalid journal player.") }
-        for r in Resource.allCases where bank[r] + players.reduce(0, { $0 + $1.resources[r] }) != 19 { throw RuleError("Resource conservation failed: \(r.name).") }
         guard deck.count + playedCards.count + players.reduce(0, { $0 + $1.cards.count }) == 25 else { throw RuleError("Development deck conservation failed.") }
         let allCards = deck + playedCards + players.flatMap { $0.cards.map(\.kind) }
         for kind in DevelopmentCard.allCases {

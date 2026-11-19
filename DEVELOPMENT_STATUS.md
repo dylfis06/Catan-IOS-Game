@@ -1,5 +1,12 @@
 # Development status
 
+## Current overhaul
+
+Implemented: unlimited bank and v1 save migration; stable/idempotent trade commands; single All proposal with signed terms; goal-driven AI trading/cooldowns; centralized four-speed event playback; turn/dice/action announcements; green production tokens; resource deltas; original sheep/wheat vectors; icon ports; inline red End Turn confirmation; landscape side controls and camera preservation. Original bundle identifier, native frameworks, game features, unsigned IPA, core tests and Linux simulations remain.
+
+Local tests/simulations are recorded in TEST_REPORT.md. The new Xcode build, two-size simulator tests, screenshot review, and physical-iPhone acceptance are **pending**. Source implementation is not a claim of visual polish or verified iOS compilation.
+
+
 This is an implementation milestone, not a completed production release. A checkbox for source implementation does not imply a successful Xcode build or device acceptance. Consult TEST_REPORT.md for executed checks.
 
 ## Phase 1 — Foundation
@@ -16,7 +23,7 @@ This is an implementation milestone, not a completed production release. A check
 ## Phase 2 — Complete gameplay
 
 - [x] Snake setup and starting resource allocation
-- [x] Production and bank-shortage rules
+- [x] Unlimited-bank production; unchanged personal costs and ownership checks
 - [x] Roads, settlements, cities, connection and piece limits
 - [x] All five development-card types and timing restrictions
 - [x] Seven discards, robber movement, victim selection and random theft
@@ -34,7 +41,7 @@ This is an implementation milestone, not a completed production release. A check
 - [x] Reproducible simulation CLI, action cap, failure saves and benchmark output
 - [x] 1,000 completed seeded games, zero stalls and zero illegal actions on Windows
 - [x] 1,000 separate-process replay summaries match after deterministic floating-point accumulation fix
-- [x] 300-game mixed benchmark: Hard 153 wins, Medium 141, Easy 6; Hard/Easy seats alternated
+- [x] 300-game mixed benchmark: Hard 190 wins, Medium 102, Easy 8; Hard/Easy seats alternated
 - [ ] Probabilistic opponent modeling, refined race risks and deeper planning
 
 ## Phase 4 — iOS interface
@@ -54,7 +61,8 @@ This is an implementation milestone, not a completed production release. A check
 - [x] Cohesive ocean/parchment/gold SwiftUI styling and resource cards
 - [ ] Final illustrated art pass and premium visual/device review
 - [x] Initial construction bursts, production-token pulses, robber travel, event glyphs and victory bursts
-- [ ] Full dice-roll and resource/card travel animations, final motion polish
+- [x] Queued dice, production-token, signed resource, piece and hidden-card playback
+- [ ] Final visual/motion acceptance on iPhone
 - [x] Original synthesized sound cues, sound volume and mute
 - [ ] Background music and music volume
 - [x] Human player color selection
@@ -66,7 +74,7 @@ This is an implementation milestone, not a completed production release. A check
 - [x] Preferences, completed-match statistics and original field guide
 - [x] Reduced-motion setting, system Reduce Motion, high contrast, textual location choices
 - [x] Linux and unsigned macOS simulator CI, UI smoke-test source, diagnostic artifacts
-- [x] Windows Swift 6.4.2: 33 XCTest tests passed; simulation/benchmark outcomes reviewed
+- [x] Windows Swift 6.4.2: 54 XCTest tests passed; simulation/benchmark outcomes reviewed
 - [ ] Execute Linux CI and macOS simulator CI after pushing to a configured GitHub remote
 - [ ] Extensive UI automation, accessible-board/device-layout QA, performance/battery measurements
 - [ ] Guided interactive tutorial

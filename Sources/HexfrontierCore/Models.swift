@@ -2,8 +2,8 @@ import Foundation
 
 public enum Resource: Int, Codable, CaseIterable, Sendable {
     case lumber, brick, wool, grain, ore
-    public var name: String { ["Lumber", "Brick", "Wool", "Grain", "Ore"][rawValue] }
-    public var symbol: String { ["tree.fill", "square.stack.3d.up.fill", "cloud.fill", "leaf.fill", "mountain.2.fill"][rawValue] }
+    public var name: String { ["Wood", "Brick", "Wool", "Wheat", "Ore"][rawValue] }
+    public var assetName: String { "resource-" + ["wood", "brick", "wool", "wheat", "ore"][rawValue] }
 }
 
 public struct Resources: Codable, Equatable, Hashable, Sendable {
@@ -15,8 +15,10 @@ public struct Resources: Codable, Equatable, Hashable, Sendable {
         get { values[resource.rawValue] }
         set { values[resource.rawValue] = newValue }
     }
-    public var total: Int { values.reduce(0, +) }
-    public var isValid: Bool { values.count == 5 && values.allSatisfy { $0 >= 0 && $0 <= 19 } }
+    public var total: Int { values.reduce(0) { sum, value in
+        let result = sum.addingReportingOverflow(value); return result.overflow ? Int.max : result.partialValue
+    } }
+    public var isValid: Bool { values.count == 5 && values.allSatisfy { $0 >= 0 } && total < Int.max }
     public func contains(_ other: Self) -> Bool { Resource.allCases.allSatisfy { self[$0] >= other[$0] } }
     public func missing(from available: Self) -> Self {
         var result = Self()
@@ -24,10 +26,10 @@ public struct Resources: Codable, Equatable, Hashable, Sendable {
         return result
     }
     public static func + (lhs: Self, rhs: Self) -> Self {
-        var result = lhs; for r in Resource.allCases { result[r] += rhs[r] }; return result
+        var result = lhs; for r in Resource.allCases { let sum = lhs[r].addingReportingOverflow(rhs[r]); result[r] = sum.overflow ? -1 : sum.partialValue }; return result
     }
     public static func - (lhs: Self, rhs: Self) -> Self {
-        var result = lhs; for r in Resource.allCases { result[r] -= rhs[r] }; return result
+        var result = lhs; for r in Resource.allCases { let difference = lhs[r].subtractingReportingOverflow(rhs[r]); result[r] = difference.overflow ? -1 : difference.partialValue }; return result
     }
     public static func one(_ r: Resource, _ count: Int = 1) -> Self { var value = Self(); value[r] = count; return value }
     public static let road = Self(1, 1)
@@ -107,17 +109,19 @@ public enum Phase: String, Codable, Sendable {
     }
 }
 public struct TradeOffer: Codable, Equatable, Sendable {
+    public var id: Int?
     public var proposer: Int
     public var responder: Int
     public var give: Resources
     public var take: Resources
     public var counters: Int = 0
-    public init(proposer: Int, responder: Int, give: Resources, take: Resources, counters: Int = 0) {
-        self.proposer = proposer; self.responder = responder; self.give = give; self.take = take; self.counters = counters
+    public init(proposer: Int, responder: Int, give: Resources, take: Resources, counters: Int = 0, id: Int? = nil) {
+        self.id = id; self.proposer = proposer; self.responder = responder; self.give = give; self.take = take; self.counters = counters
     }
 }
 /// One proposal, collected in seat order. No exchange occurs until the proposer chooses.
 public struct BroadcastTrade: Codable, Equatable, Sendable {
+    public var id: Int?
     public enum Reply: String, Codable, Sendable { case accepted, declined, countered }
     public struct Response: Codable, Equatable, Sendable {
         public var player: Int
@@ -145,6 +149,9 @@ public struct GameEvent: Codable, Equatable, Sendable {
     public var kind: Kind
     public var player: Int
     public var message: String
+    public var id: String?
+    public var resources: Resources?
+    public var dice: [Int]?
     public var location: Int?
     public var otherPlayer: Int?
     public init(_ kind: Kind, _ player: Int, _ message: String, location: Int? = nil, otherPlayer: Int? = nil) {
@@ -155,4 +162,14 @@ public struct RuleError: Error, LocalizedError, Equatable {
     public var message: String
     public init(_ message: String) { self.message = message }
     public var errorDescription: String? { message }
+}
+
+/// The bank has no inventory: sources create cards, sinks retire them.
+public enum BankSupply: String, Sendable { case unlimited }
+public struct TradeAttempt: Codable, Equatable, Sendable {
+    public var proposer: Int
+    public var responder: Int
+    public var give: Resources
+    public var take: Resources
+    public var turn: Int
 }

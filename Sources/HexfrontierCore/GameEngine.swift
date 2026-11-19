@@ -6,10 +6,16 @@ public struct GameEngine: Sendable {
     public init(state: GameState) { self.state = state }
 
     /// Transaction boundary: failed commands leave all state, including RNG, unchanged.
-    @discardableResult public mutating func apply(_ action: GameAction, by player: Int) throws -> [GameEvent] {
+    @discardableResult public mutating func apply(_ action: GameAction, by player: Int, commandID: String? = nil, expectedRevision: Int? = nil, expectedTradeID: Int? = nil) throws -> [GameEvent] {
+        if let commandID, state.lastCommandID == commandID { return [] }
+        if let expectedRevision, state.revision != expectedRevision { throw RuleError("That command belongs to an earlier game state.") }
+        if let expectedTradeID, (state.broadcastTrade?.id ?? state.trade?.id) != expectedTradeID {
+            throw RuleError("That trade proposal is no longer pending.")
+        }
         var candidate = self
         if !candidate.validatedBoard { try candidate.state.validate(); candidate.validatedBoard = true }
         let events = try candidate.commit(action, by: player)
+        candidate.state.lastCommandID = commandID
         try candidate.state.validate(includeBoard: false)
         self = candidate
         return events
@@ -28,7 +34,7 @@ public struct GameEngine: Sendable {
             if phase == .setupSettlement {
                 state.lastSettlement = v; state.phase = .setupRoad
                 if state.setupIndex >= state.players.count {
-                    for h in state.board.vertices[v].hexes { if let r = state.board.hexes[h].resource, state.bank[r] > 0 { transferFromBank(.one(r), to: p) } }
+                    for h in state.board.vertices[v].hexes { if let r = state.board.hexes[h].resource { transferFromBank(.one(r), to: p) } }
                 }
             }
             events.append(GameEvent(.build, p, "Built a settlement", location: v))
@@ -76,8 +82,12 @@ public struct GameEngine: Sendable {
             events.append(GameEvent(.robber, p, "Moved the robber", location: h))
         case .steal(let victim):
             try require(phase == .steal && state.victims().contains(victim), "Choose an adjacent opponent with resource cards.")
-            let cards = Resource.allCases.flatMap { Array(repeating: $0, count: state.players[victim].resources[$0]) }
-            let resource = cards[state.random.index(cards.count)]
+            var draw = state.random.index(state.players[victim].resources.total)
+            var resource = Resource.ore
+            for r in Resource.allCases {
+                if draw < state.players[victim].resources[r] { resource = r; break }
+                draw -= state.players[victim].resources[r]
+            }
             state.players[victim].resources[resource] -= 1; state.players[p].resources[resource] += 1
             state.phase = state.returnPhase
             events.append(GameEvent(.theft, p, "Took one concealed card from \(state.players[victim].name)"))
@@ -104,35 +114,37 @@ public struct GameEngine: Sendable {
         case .monopoly(let resource):
             try require(phase == .monopoly)
             for i in state.players.indices where i != p {
-                state.players[p].resources[resource] += state.players[i].resources[resource]; state.players[i].resources[resource] = 0
+                state.players[p].resources = state.players[p].resources + .one(resource, state.players[i].resources[resource])
+                try require(state.players[p].resources.isValid, "Resource quantities exceed supported integer precision.")
+                state.players[i].resources[resource] = 0
             }
             state.phase = state.returnPhase
-            events.append(GameEvent(.card, p, "Collected all opponents’ \(resource.name)"))
+            events.append(GameEvent(.card, p, "Collected all opponentsâ€™ \(resource.name)"))
         case .plenty(let cards):
             try require(phase == .plenty)
-            try require(cards.isValid && cards.total == min(2, state.bank.total) && state.bank.contains(cards), "Choose up to two available cards, taking two when the bank can supply them.")
+            try require(cards.isValid && cards.total == 2, "Choose exactly two resources from the unlimited bank.")
             transferFromBank(cards, to: p); state.phase = state.returnPhase
             events.append(GameEvent(.card, p, "Selected \(cards.description)"))
         case .finishRoads:
             try require(phase == .freeRoads); state.freeRoads = 0; state.phase = state.returnPhase
         case .bank(let give, let take):
             try require(phase == .actions && give != take)
-            try require(state.bank[take] > 0, "The bank has none of that resource.")
             let cost = Resources.one(give, state.ratio(p, resource: give))
             try pay(cost, player: p); transferFromBank(.one(take), to: p)
             events.append(GameEvent(.trade, p, "Traded \(cost.description) for 1 \(take.name)"))
         case .offer(let other, let give, let take):
             try require(phase == .actions && state.offersThisTurn < 8, "Finish the current trade; at most eight offers are allowed per turn.")
             try validateTrade(TradeOffer(proposer: p, responder: other, give: give, take: take), requireReceiver: false)
-            state.trade = TradeOffer(proposer: p, responder: other, give: give, take: take)
+            state.trade = TradeOffer(proposer: p, responder: other, give: give, take: take, id: state.revision + 1)
+            rememberOffer(proposer: p, responder: other, give: give, take: take)
             state.offersThisTurn += 1; state.phase = .trade
             events.append(GameEvent(.trade, p, "Offered \(give.description) for \(take.description) to \(state.players[other].name)"))
         case .offerAll(let give, let take):
             try require(phase == .actions && state.offersThisTurn < 8)
             let recipients = state.players.indices.filter { $0 != p }
-            let offer = TradeOffer(proposer: p, responder: recipients[0], give: give, take: take)
+            let offer = TradeOffer(proposer: p, responder: recipients[0], give: give, take: take, id: state.revision + 1)
             try validateTrade(offer, requireReceiver: false)
-            state.broadcastTrade = BroadcastTrade(proposer: p, give: give, take: take, recipients: recipients)
+            state.broadcastTrade = BroadcastTrade(id: state.revision + 1, proposer: p, give: give, take: take, recipients: recipients)
             state.trade = offer; state.phase = .trade; state.offersThisTurn += 1
             events.append(GameEvent(.trade, p, "Offered \(give.description) for \(take.description) to all rivals"))
         case .chooseTrade(let player):
@@ -161,7 +173,7 @@ public struct GameEngine: Sendable {
         case .counter(let give, let take):
             try require(phase == .trade)
             guard let old = state.trade, old.counters < 2 else { throw RuleError("No further counteroffers are allowed.") }
-            let offer = TradeOffer(proposer: p, responder: old.proposer, give: give, take: take, counters: old.counters + 1)
+            let offer = TradeOffer(proposer: p, responder: old.proposer, give: give, take: take, counters: old.counters + 1, id: old.id)
             try validateTrade(offer, requireReceiver: false)
             if state.broadcastTrade != nil { recordResponse(player: p, reply: .countered, offer: offer) }
             else { state.trade = offer }
@@ -182,8 +194,18 @@ public struct GameEngine: Sendable {
             state.winner = state.active; state.phase = .gameOver
             events.append(GameEvent(.victory, state.active, "Reached ten victory points"))
         }
-        state.revision += 1; state.history += events
+        state.revision += 1
+        for i in events.indices {
+            events[i].id = "\(state.seed):\(state.revision):\(i)"
+            if events[i].kind == .dice { events[i].dice = state.dice }
+        }
+        state.history += events
         return events
+    }
+    private mutating func rememberOffer(proposer: Int, responder: Int, give: Resources, take: Resources) {
+        var attempts = state.tradeAttempts ?? []
+        attempts.append(TradeAttempt(proposer: proposer, responder: responder, give: give, take: take, turn: state.turn))
+        state.tradeAttempts = Array(attempts.suffix(32))
     }
     private mutating func exchange(_ offer: TradeOffer) throws {
         try validateTrade(offer, requireReceiver: true)
@@ -195,7 +217,7 @@ public struct GameEngine: Sendable {
         group.responses.append(.init(player: player, reply: reply, offer: offer))
         state.broadcastTrade = group
         state.trade = group.complete ? nil : TradeOffer(proposer: group.proposer,
-            responder: group.recipients[group.responses.count], give: group.give, take: group.take)
+            responder: group.recipients[group.responses.count], give: group.give, take: group.take, id: group.id)
     }
     private mutating func recalculateRoad() { state.longestRoad = award(state.players.indices.map { state.longestTrail($0) }, minimum: 5, holder: state.longestRoad) }
     private func award(_ values: [Int], minimum: Int, holder: Int?) -> Int? {
@@ -207,10 +229,10 @@ public struct GameEngine: Sendable {
     }
     private mutating func pay(_ cards: Resources, player: Int) throws {
         guard cards.isValid && state.players[player].resources.contains(cards) else { throw RuleError("Not enough resources. Cost: \(cards.description).") }
-        state.players[player].resources = state.players[player].resources - cards; state.bank = state.bank + cards
+        state.players[player].resources = state.players[player].resources - cards
     }
     private mutating func transferFromBank(_ cards: Resources, to player: Int) {
-        state.bank = state.bank - cards; state.players[player].resources = state.players[player].resources + cards
+        state.players[player].resources = state.players[player].resources + cards
     }
     private func validateTrade(_ offer: TradeOffer, requireReceiver: Bool) throws {
         guard state.players.indices.contains(offer.proposer), state.players.indices.contains(offer.responder), offer.proposer != offer.responder,
@@ -227,17 +249,11 @@ public struct GameEngine: Sendable {
             guard let r = state.board.hexes[h].resource else { continue }
             for v in state.board.hexes[h].vertices { if let b = state.buildings[v] { entitlement[b.owner][r] += b.city ? 2 : 1 } }
         }
-        for r in Resource.allCases {
-            let recipients = state.players.indices.filter { entitlement[$0][r] > 0 }
-            let needed = recipients.reduce(0) { $0 + entitlement[$1][r] }
-            if needed > state.bank[r] {
-                for p in recipients { entitlement[p][r] = recipients.count == 1 ? state.bank[r] : 0 }
-            }
-        }
         var events: [GameEvent] = []
         for p in state.players.indices where entitlement[p].total > 0 {
             transferFromBank(entitlement[p], to: p)
-            events.append(GameEvent(.production, p, "Produced \(entitlement[p].description)"))
+            var event = GameEvent(.production, p, "Produced \(entitlement[p].description)")
+            event.resources = entitlement[p]; events.append(event)
         }
         return events
     }

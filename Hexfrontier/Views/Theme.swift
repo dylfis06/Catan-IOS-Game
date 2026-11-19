@@ -26,6 +26,7 @@ struct FrontierButton: ButtonStyle {
     }
 }
 struct CompactGameButton: ButtonStyle {
+    var danger = false
     @Environment(\.isEnabled) private var isEnabled
     var primary = false
     func makeBody(configuration: Configuration) -> some View {
@@ -33,7 +34,7 @@ struct CompactGameButton: ButtonStyle {
             .lineLimit(1).truncationMode(.tail)
             .padding(.horizontal, 10).frame(minWidth: 44, minHeight: 44)
             .foregroundStyle(isEnabled ? (primary ? Theme.ocean : Theme.parchment) : Color.gray)
-            .background(isEnabled ? (primary ? Theme.gold : Theme.panel.opacity(0.96)) : Color.gray.opacity(0.18), in: RoundedRectangle(cornerRadius: 12))
+            .background(isEnabled ? (danger ? Color.red : primary ? Theme.gold : Theme.panel.opacity(0.96)) : Color.gray.opacity(0.18), in: RoundedRectangle(cornerRadius: 12))
             .overlay(RoundedRectangle(cornerRadius: 12).stroke(Theme.gold.opacity(isEnabled ? 0.2 : 0)))
             .opacity(configuration.isPressed ? 0.7 : 1)
     }
@@ -47,23 +48,34 @@ extension View {
 struct ResourceStrip: View {
     let hand: Resources
     var compact = false
+    var delta = Resources()
+    var speed = PlaybackSpeed.normal
+    var reducedMotion = false
     var body: some View {
         HStack(spacing: 6) {
             ForEach(Resource.allCases, id: \.self) { r in
                 if compact {
-                    HStack(spacing: 4) {
-                        Image(systemName: r.symbol).foregroundStyle(Theme.resources[r.rawValue])
-                        Text("\(hand[r])").monospacedDigit().bold()
-                    }.font(.subheadline).lineLimit(1).frame(maxWidth: .infinity, minHeight: 32)
+                    VStack(spacing: 2) {
+                        Text(delta[r] == 0 ? " " : "\(delta[r] > 0 ? "+" : "−")\(abs(delta[r]))")
+                            .font(.caption.bold()).monospacedDigit().foregroundStyle(delta[r] > 0 ? Color.green : Color.red)
+                            .frame(height: 18).lineLimit(1)
+                            .contentTransition(.numericText())
+                            .accessibilityIdentifier("delta-\(r.assetName)")
+                        HStack(spacing: 3) {
+                            ResourceIcon(resource: r, size: 24)
+                            Text("\(hand[r])").monospacedDigit().bold().contentTransition(.numericText())
+                        }
+                    }.animation(reducedMotion || speed == .instant ? nil : .easeOut(duration: speed.buildingDuration), value: delta[r])
+                        .font(.subheadline).lineLimit(1).frame(maxWidth: .infinity, minHeight: 50)
                         .background(Theme.panel, in: RoundedRectangle(cornerRadius: 12))
-                        .accessibilityElement(children: .ignore).accessibilityLabel("\(hand[r]) \(r.name)")
+                        .accessibilityElement(children: .ignore).accessibilityLabel("\(hand[r]) \(r.name)\(delta[r] == 0 ? "" : ", change \(delta[r] > 0 ? "+" : "")\(delta[r])")").accessibilityIdentifier("hand-\(r.assetName)")
                 } else { VStack(spacing: 3) {
-                    Image(systemName: r.symbol).font(.title3).foregroundStyle(Theme.resources[r.rawValue])
+                    ResourceIcon(resource: r, size: 32)
                     Text("\(hand[r])").font(.system(.title3, design: .rounded, weight: .bold)).contentTransition(.numericText())
                     Text(r.name).font(.caption2)
                 }.frame(maxWidth: .infinity).padding(.vertical, 8)
                     .background(Theme.panel, in: RoundedRectangle(cornerRadius: 10))
-                    .accessibilityElement(children: .ignore).accessibilityLabel("\(hand[r]) \(r.name)")
+                    .accessibilityElement(children: .ignore).accessibilityLabel("\(hand[r]) \(r.name)\(delta[r] == 0 ? "" : ", change \(delta[r] > 0 ? "+" : "")\(delta[r])")").accessibilityIdentifier("hand-\(r.assetName)")
                 }
             }
         }

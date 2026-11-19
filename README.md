@@ -2,7 +2,7 @@
 
 A native, offline iOS/iPadOS settlement strategy game, with a platform-independent Swift rules engine. Original SwiftUI presentation and procedural SpriteKit artwork; no web view, server, account, or third-party runtime dependency.
 
-**Development build, not a verified release candidate.** The Windows Swift core has passed 33 XCTest tests and a 1,000-game simulation batch with no stalls or illegal actions. The user reports that GitHub Actions now successfully builds the unsigned simulator app and passes simulator UI tests. The user has since installed the IPA on a physical iPhone and reports all 12 Phase 1 checks passed, including setup, rendering, AI placement, and save/resume. The subsequent trading/layout changes require a fresh CI build and device review. See [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) and [TEST_REPORT.md](TEST_REPORT.md) for validation and remaining work. The checked-in Xcode project opens without reconstruction on a Mac.
+**Development build, not a verified release candidate.** The Windows Swift core has passed 54 XCTest tests and a fresh 1,000-game simulation batch with no stalls or illegal actions. The user reports that GitHub Actions now successfully builds the unsigned simulator app and passes simulator UI tests. The user has since installed the IPA on a physical iPhone and reports all 12 Phase 1 checks passed, including setup, rendering, AI placement, and save/resume. This gameplay/animation overhaul requires a fresh CI build and device review; earlier iPhone results do not validate this revision. See [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) and [TEST_REPORT.md](TEST_REPORT.md) for validation and remaining work. The checked-in Xcode project opens without reconstruction on a Mac.
 
 ## Windows development
 
@@ -79,9 +79,23 @@ xcodebuild -project Hexfrontier.xcodeproj -scheme Hexfrontier \
 
 `python Scripts/generate_project.py` deterministically regenerates the project, shared scheme and app icon after adding source files. It is optional for opening the delivered project. No XcodeGen or CocoaPods installation is required.
 
+See [overhaul implementation and acceptance](Docs/OVERHAUL.md) for changed files and remaining device checks.
+
+## Gameplay, playback, and resource overhaul
+
+The resource bank is now explicitly unlimited, an intentional house rule documented in [RULES.md](RULES.md). Building costs and personal ownership checks remain unchanged. Version 1 saves migrate to version 2 without changing the app identity or internal resource cases.
+
+Original vector artwork gives Wool a cream sheep and Wheat golden heads/stems. Wood and Wheat names appear throughout the UI and migrated journal. The hand, trade editors, build costs, development costs, terrain and icon-based ports share these assets. [Artwork preview](Docs/ResourceArtwork.png) shows the actual vectors at 80 and 24 pixels; it is not an iOS screenshot.
+
+A centralized committed-event queue shows turn/action banners, rolling dice and totals, green number-token pulses (red for a blocked hex), signed hand changes, building/road placement, robber travel, and hidden card backs. Human input and subsequent bot actions wait for the current presentation. **Slow / Normal / Fast / Instant** is a snapping, persisted slider; Fast retains the former 0.45-second Normal action-pause baseline. Instant yields between commands and preserves the journal and required decisions. Strategy and seeded randomness do not depend on playback speed.
+
+Bots now trade to finish specific plans, with value/production/threat checks and remembered-offer cooldowns. All trades show one logical offer with per-rival responses; command/proposal identities and revision checks prevent duplicate or stale execution. Trade quantities show red negatives and green positives from your perspective. End Turn confirms inside the same red **Are you sure?** button, with no system confirmation popup.
+
+Landscape uses a separate narrow control column, leaving the main surface for SpriteKit. Rotation preserves a manually adjusted camera; Reset camera fits the current safe-area viewport. CI retains the unsigned generic build and ARM64 tests and adds a second iPhone display class, with screenshot attachments for both sizes. The unsigned IPA workflow is unchanged.
+
 ## Trading and board layout update
 
-The board fills the gameplay surface, with compact player chips above and a hand/action dock below. Landscape places the hand beside contextual actions. Settings, cards, trading, player details, journal, and complex decisions use dismissible sheets; the board keeps its size. Reset camera fits the island between measured overlays. Pan, pinch, tap, and accessible Locations remain available. Player chips scroll horizontally rather than wrapping or compressing names into unreadable text.
+The board fills the gameplay surface, with compact player chips above and a hand/action dock below. Landscape places the hand and contextual actions in a side column. Settings, cards, trading, player details, journal, and complex decisions use dismissible sheets; the board keeps its size. Reset camera fits the island between measured overlays. Pan, pinch, tap, and accessible Locations remain available. Player chips scroll horizontally rather than wrapping or compressing names into unreadable text.
 
 Trading defaults to **All**. Every rival responds in seat order, with no resource movement. Review Accepted, Declined, and Countered replies, then choose exactly one trade or close all replies. Final execution revalidates both hands and invalidates all other responses. Individual trades and two-step individual counter-negotiation remain supported. Unaffordable acceptance is grey/disabled and lists missing resources; the engine independently rejects it. Pending proposals and responses survive save/resume, including older saves without a broadcast field.
 
@@ -114,6 +128,6 @@ See [Phase 2 validation](PHASE_2_VALIDATION.md) for device checks and the CI scr
 
 ## Current limits
 
-The app has not yet been accepted as production-ready. Device performance, UI layout, simulator behavior, and exhaustive rules coverage still require validation. Procedural artwork is original but is not final commissioned illustration. Player color selection, synthesized sound cues, and initial event animations are implemented; background music, a guided interactive tutorial, polished resource/card travel animations and exhaustive accessibility/UI coverage remain unfinished. Hard AI is bounded heuristic route/economic planning, not a fully tuned probabilistic opponent-model/Monte Carlo system. The 300-game benchmark supports an advantage over Easy, not a clear advantage over Medium. See the status document for details.
+The app has not yet been accepted as production-ready. Device performance, UI layout, simulator behavior, and exhaustive rules coverage still require validation. Procedural artwork is original but is not final commissioned illustration. Player color selection, synthesized sound cues, and initial event animations are implemented; background music, a guided interactive tutorial, polished resource/card travel animations and exhaustive accessibility/UI coverage remain unfinished. Hard AI is bounded heuristic route/economic planning, not a fully tuned probabilistic opponent-model/Monte Carlo system. The latest 300-game benchmark recorded Hard 190, Medium 102, and Easy 8 wins; these results do not establish optimal play across every setup. See the status document for details.
 
 Rule references: [official rules](https://www.catan.com/understand-catan/game-rules), [base-game FAQ](https://www.catan.com/faq/basegame). Hexfrontier is an independent implementation and uses no official branding, artwork, or copied rulebook prose.

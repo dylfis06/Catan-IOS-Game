@@ -25,6 +25,20 @@ class SimulatorSelectionTests(unittest.TestCase):
     def select(self, output):
         return selector.select_simulator(self.devices, self.runtimes, self.heading + output)
 
+    def test_second_display_size_preserves_arm64_eligibility(self):
+        self.devices['devices'][RUNTIME].append(dict(udid=OTHER, name='iPhone 16 Pro Max', isAvailable=True))
+        output = self.heading + destination() + '\n' + destination(OTHER)
+        primary = selector.select_simulator(self.devices, self.runtimes, output)
+        second = selector.select_second_size(self.devices, self.runtimes, output, primary)
+        self.assertNotEqual(primary[2], second[2])
+        self.assertNotEqual('Max' in primary[3], 'Max' in second[3])
+
+    def test_missing_second_size_fails_clearly(self):
+        output = self.heading + destination()
+        primary = selector.select_simulator(self.devices, self.runtimes, output)
+        with self.assertRaisesRegex(ValueError, 'second ARM64 iPhone display size'):
+            selector.select_second_size(self.devices, self.runtimes, output, primary)
+
     def test_dual_architecture_uuid_uses_arm64_entry(self):
         self.assertEqual(self.select(destination(arch='x86_64') + '\n' + destination())[2], PHONE)
 

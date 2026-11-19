@@ -1,5 +1,29 @@
 # Actual validation report
 
+## November 18, 2026: unlimited bank, AI, artwork, and playback overhaul
+
+Previous iPhone/CI successes are user-reported baseline results. They do not validate this revision's SwiftUI/SpriteKit changes.
+
+| Executed in Windows | Result |
+| --- | --- |
+| `swift test` (Swift 6.4.2) | **54 XCTest tests passed, 0 failures** |
+| 1,000 full simulations, seeds 1–1000 | **1,000 completed; 0 stalls/failures; 0 illegal actions**; mean 78.628 turns |
+| 300-game mixed-difficulty benchmark, seeds 10001–10300 | **300 completed; 0 stalls/failures; 0 illegal actions**; mean 72.62 turns |
+| Benchmark wins (300 seats per difficulty) | Easy 8, Medium 102, Hard 190; evidence for this batch, not a guarantee of optimal strategy |
+| Python CI helper tests | **23 passed** (including two-size ARM64 selection) |
+| Structural checks / Swift grammar parsing | Passed; **not** SwiftUI/SpriteKit compiler type-checking |
+| Original resource SVGs | Rendered and visually inspected at 80px and 24px; preview in `Docs/ResourceArtwork.png` |
+| Workflow YAML / project / diff checks | Validated locally; unsigned IPA workflow and bundle identifier preserved |
+
+The 11 new core tests cover unlimited bank exchanges beyond 19 cards, insufficient spending, negative/overflow rejection, version 1 migration, idempotent proposal/acceptance delivery including save/resume, stale proposal/revision rejection, strategic AI needs, remembered rejected offers, ready-build preference, near-winner/port decisions, waiting for natural production, trade perspectives, queue deduplication, equal seeded outcomes at all four speeds, and concealed theft identities. Three previous finite-bank expectations were replaced with full production/Plenty expectations; the remaining prior rules tests still run.
+
+The original generic unsigned simulator build remains. CI now also runs the UI suite on a second eligible ARM64 iPhone display class (standard/SE versus Plus/Max), retaining architecture flags, isolated DerivedData, failing error statuses, and both result bundles. Added UI cases cover one All-terms panel, updated names/artwork screenshots, inline red confirmation without system popup, four snapping speed positions, dice/result/delta presentation, completion at each speed, touch gestures, rotation, and existing trade/save behavior.
+
+**Not executed here:** Xcode compilation, SVG asset-catalog compilation, simulator tests, actual two-size screenshots, device rotation/gesture acceptance, visual green-pulse/color checks, or new IPA installation. These remain required after pushing. No macOS runner or simulator is available in this Windows workspace. The existing IPA workflow will build the updated native app when pushed; no claim of a successful device build is made.
+
+See `Docs/OVERHAUL.md` for implementation files, timing/migration details, and device acceptance steps. Historical reports follow.
+
+
 ## November 18, 2026: trading and board layout
 
 User-reported baseline: installed on a physical iPhone; all 12 Phase 1 checks passed, including setup, board rendering, initial settlements/roads, AI placement, and save/resume. This validates the previous build, not the changes in this section.

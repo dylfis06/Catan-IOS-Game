@@ -29,7 +29,7 @@ final class HexfrontierUITests: XCTestCase {
         let accept = app.buttons["acceptTrade"]
         XCTAssertTrue(accept.waitForExistence(timeout: 10))
         XCTAssertFalse(accept.isEnabled)
-        XCTAssertTrue(app.staticTexts["tradeMissing"].label.contains("1 Lumber"))
+        XCTAssertTrue(app.staticTexts["tradeMissing"].label.contains("1 Wood"))
         XCTAssertTrue(app.buttons["Decline"].isEnabled)
         XCTAssertTrue(app.buttons["Counteroffer"].exists)
         screenshot(app, "Unaffordable trade")
@@ -57,6 +57,9 @@ final class HexfrontierUITests: XCTestCase {
             XCTAssertTrue(board.waitForExistence(timeout: 5))
             XCTAssertTrue(app.buttons["Trade"].isHittable)
             XCTAssertTrue(app.buttons["End turn"].isHittable)
+            board.pinch(withScale: 1.2, velocity: 1)
+            board.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+                .press(forDuration: 0.1, thenDragTo: board.coordinate(withNormalizedOffset: CGVector(dx: 0.55, dy: 0.52)))
             let original = board.frame
             screenshot(app, orientation == .portrait ? "Board portrait" : "Board landscape")
             app.buttons["Trade"].tap()
@@ -69,6 +72,70 @@ final class HexfrontierUITests: XCTestCase {
                 abs(board.frame.width - original.width) < 1 && abs(board.frame.height - original.height) < 1
             }, evaluatedWith: board)
             wait(for: [restored], timeout: 5)
+        }
+    }
+    func testInlineEndTurnConfirmationAndSpeedSlider() {
+        let app = scenario("-game-actions")
+        let end = app.buttons["endTurn"]
+        XCTAssertTrue(end.waitForExistence(timeout: 10))
+        let original = end.frame
+        end.tap()
+        XCTAssertEqual(end.label, "Are you sure?")
+        XCTAssertEqual(end.frame, original)
+        XCTAssertEqual(app.alerts.count, 0)
+        XCTAssertEqual(app.sheets.count, 0)
+        screenshot(app, "Inline red end-turn confirmation")
+        app.buttons["Game options"].tap(); app.buttons["Settings"].tap()
+        let slider = app.sliders["playbackSpeed"]
+        XCTAssertTrue(slider.waitForExistence(timeout: 5))
+        for (position, label) in [(0.0, "Slow"), (1.0 / 3, "Normal"), (2.0 / 3, "Fast"), (1.0, "Instant")] {
+            slider.adjust(toNormalizedSliderPosition: position)
+            XCTAssertEqual(slider.value as? String, label)
+        }
+        screenshot(app, "Four playback speeds")
+        app.buttons["Done"].tap()
+        XCTAssertEqual(end.label, "End turn")
+    }
+    func testAllOfferHasOneTermsPanelAndSharedResourceArtwork() {
+        let app = scenario("-trade-all-ready")
+        XCTAssertTrue(app.buttons["chooseTrade1"].waitForExistence(timeout: 10))
+        XCTAssertEqual(app.staticTexts["You Give"].count, 1)
+        XCTAssertEqual(app.staticTexts["You Receive"].count, 1)
+        screenshot(app, "Single All proposal")
+        app.buttons["Done"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["hand-resource-wool"].firstMatch.exists)
+        XCTAssertTrue(app.descendants(matching: .any)["hand-resource-wheat"].firstMatch.exists)
+        screenshot(app, "Sheep and wheat hand artwork")
+    }
+    func testDiceProductionAnnouncementAndResourceDelta() {
+        let app = scenario("-roll-production")
+        XCTAssertTrue(app.buttons["rollDice"].waitForExistence(timeout: 10))
+        app.buttons["rollDice"].tap()
+        let banner = app.staticTexts["turnAnnouncement"]
+        let result = expectation(for: NSPredicate { _, _ in banner.label.contains("Rolled") }, evaluatedWith: banner)
+        wait(for: [result], timeout: 8)
+        XCTAssertTrue(app.staticTexts["Dice: 2"].exists)
+        let gains = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'hand-resource-' AND label CONTAINS 'change +1'"))
+        XCTAssertGreaterThan(gains.count, 0)
+        screenshot(app, "Producing green tokens and resource gains")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        XCTAssertTrue(app.buttons["Save and return to menu"].isHittable)
+        screenshot(app, "Rotate during production")
+    }
+    func testProductionCompletesAtEverySpeedWithoutSkippingHumanDecision() {
+        for speed in 0...3 {
+            let app = XCUIApplication()
+            app.launchArguments = ["-ui-testing", "-roll-production", "-speed-\(speed)"]
+            app.launch()
+            XCTAssertTrue(app.buttons["rollDice"].waitForExistence(timeout: 10))
+            app.buttons["rollDice"].tap()
+            let end = app.buttons["endTurn"]
+            let ready = expectation(for: NSPredicate { _, _ in end.exists && end.isEnabled }, evaluatedWith: end)
+            wait(for: [ready], timeout: 25)
+            XCTAssertTrue(app.staticTexts["Dice: 2"].exists)
+            XCTAssertEqual(app.alerts.count, 0)
+            screenshot(app, "Playback speed \(speed) completed")
+            app.terminate()
         }
     }
     func testLaunchAndConfigureExpedition() {

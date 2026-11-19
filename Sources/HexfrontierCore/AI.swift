@@ -7,7 +7,7 @@ public struct AIObservation: Sendable {
     public let buildings: [Int: Building]
     public let roads: [Int: Int]
     public let hand: Resources
-    public let bank: Resources
+    public let recentOffers: [TradeAttempt]
     public let phase: Phase
     public let legal: [GameAction]
     public let scores: [Int]
@@ -26,7 +26,7 @@ public struct AIObservation: Sendable {
     public let roadLengths: [Int]
     public init(state: GameState, player: Int) {
         self.player = player; board = state.board; buildings = state.buildings; roads = state.roads
-        hand = state.players[player].resources; bank = state.bank; phase = state.phase
+        hand = state.players[player].resources; recentOffers = state.tradeAttempts ?? []; phase = state.phase
         legal = state.legalActions(for: player); scores = state.players.indices.map { state.score($0) }
         handSizes = state.players.map { $0.resources.total }; knights = state.players.map(\.knights)
         active = state.active; robber = state.robber; discardCount = state.discards[player] ?? 0
@@ -69,9 +69,9 @@ public enum AIPlayer {
             if o.legal.contains(.respond(accept: true)) && (!danger || o.ownScore >= 9 && enablesBuild) && gain >= loss * (difficulty == .easy ? 0.8 : 1.04) {
                 return .respond(accept: true)
             }
-            if offer.counters < 2 && !danger {
+            if difficulty != .easy && offer.counters == 0 && !danger {
                 var request = offer.give
-                if let r = Resource.allCases.filter({ offer.give[$0] > 0 && offer.give[$0] < 19 }).max(by: { value($0) < value($1) }) {
+                if let r = Resource.allCases.filter({ offer.give[$0] > 0 && offer.give[$0] < Int.max - 1 }).max(by: { value($0) < value($1) }) {
                     request[r] += 1
                     return .counter(give: offer.take, take: request)
                 }
@@ -145,14 +145,30 @@ public enum AIPlayer {
             ranked.append((action, score))
         }
         let best = ranked.max { $0.1 < $1.1 }!
-        // Offer surplus for a missing goal resource, only twice per turn and only when no build is ready.
-        if o.phase == .actions && o.offersThisTurn < 2 && best.1 < 30 {
+        // Negotiate only to complete a concrete plan, after exhausting useful direct actions.
+        let canBuild = o.legal.contains { action in
+            switch action { case .road, .settlement, .city, .buyCard: return true; default: return false }
+        }
+        let cooldown = difficulty == .easy ? o.scores.count * 2 : o.scores.count
+        let recentlyOffered = o.recentOffers.contains { $0.proposer == o.player && o.turn - $0.turn < cooldown }
+        if o.phase == .actions && o.offersThisTurn == 0 && !canBuild && !recentlyOffered && best.1 < 18 {
             let need = Resource.allCases.filter { o.hand[$0] < target[$0] }.max { value($0) < value($1) }
             let extra = Resource.allCases.filter { o.hand[$0] > target[$0] }.min { value($0) < value($1) }
             if let need, let extra, need != extra {
-                let candidates = o.scores.indices.filter { $0 != o.player && o.handSizes[$0] > 0 && (difficulty == .easy || o.scores[$0] < 8) }
-                if !candidates.isEmpty {
-                    return .offer(to: candidates[o.offersThisTurn % candidates.count], give: .one(extra), take: .one(need))
+                let after = o.hand - .one(extra) + .one(need)
+                let completesPlan = after.contains(target)
+                let efficientBank = o.legal.contains(.bank(give: extra, take: need))
+                let worthWaiting = production[need.rawValue] >= (difficulty == .hard ? 0.20 : 0.28) && o.ownScore < 9
+                let valueRatio = value(need) / value(extra)
+                if completesPlan && !efficientBank && !worthWaiting && valueRatio >= (difficulty == .hard ? 1.4 : 1.15) {
+                    let candidates = o.scores.indices.filter { rival in
+                        rival != o.player && o.handSizes[rival] > 0 && o.scores[rival] < 8
+                        && !o.recentOffers.contains { $0.proposer == o.player && $0.responder == rival
+                            && $0.give == .one(extra) && $0.take == .one(need) && o.turn - $0.turn <= o.scores.count * 3 }
+                    }
+                    if let rival = candidates.min(by: { o.scores[$0] == o.scores[$1] ? $0 < $1 : o.scores[$0] < o.scores[$1] }) {
+                        return .offer(to: rival, give: .one(extra), take: .one(need))
+                    }
                 }
             }
         }

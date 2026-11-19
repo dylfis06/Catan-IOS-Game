@@ -64,13 +64,17 @@ jobs:
           xcrun simctl list devices available -j > simulators.json
           xcrun simctl list runtimes -j > runtimes.json
           xcodebuild -project Hexfrontier.xcodeproj -scheme Hexfrontier -configuration Debug -sdk iphonesimulator -showdestinations -derivedDataPath DerivedData/UITests-arm64 ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO 2>&1 | tee simulator-destinations.log
-          python3 Scripts/select_simulator.py >> "$GITHUB_ENV"
+          python3 Scripts/select_simulator.py --two-sizes >> "$GITHUB_ENV"
       - name: Simulator UI smoke tests
         run: |
           set -o pipefail
           # Apply settings to the app, local Swift package and UI test build graph.
           # Do not reuse generic simulator products for this destination-specific build.
           xcodebuild -project Hexfrontier.xcodeproj -scheme Hexfrontier -configuration Debug -sdk iphonesimulator -destination "platform=iOS Simulator,id=$SIMULATOR_ID,arch=arm64" -derivedDataPath DerivedData/UITests-arm64 -resultBundlePath TestResults/UITests.xcresult ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO test 2>&1 | tee ios-tests.log
+      - name: UI tests on a second iPhone display size
+        run: |
+          set -o pipefail
+          xcodebuild -project Hexfrontier.xcodeproj -scheme Hexfrontier -configuration Debug -sdk iphonesimulator -destination "platform=iOS Simulator,id=$SIMULATOR_SECOND_ID,arch=arm64" -derivedDataPath DerivedData/UITests-arm64-Secondary -resultBundlePath TestResults/UITests-Secondary.xcresult ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO test 2>&1 | tee ios-tests-secondary.log
       - name: Report job result
         if: always()
         env:
@@ -78,7 +82,7 @@ jobs:
         run: |
           echo "## iOS build and simulator validation: $JOB_STATUS" >> "$GITHUB_STEP_SUMMARY"
           echo 'Download the build logs and XCTest result bundle below for exact diagnostics. An unexecuted or failed step is not a passing build.' >> "$GITHUB_STEP_SUMMARY"
-          grep -E 'error:|failed|Executed .* tests' ios-build.log ios-tests.log core-tests.log >> "$GITHUB_STEP_SUMMARY" || true
+          grep -E 'error:|failed|Executed .* tests' ios-build.log ios-tests.log ios-tests-secondary.log core-tests.log >> "$GITHUB_STEP_SUMMARY" || true
       - name: Upload Xcode logs and test results
         if: always()
         uses: actions/upload-artifact@v4

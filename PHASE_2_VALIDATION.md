@@ -1,5 +1,7 @@
 # Trading and board layout acceptance
 
+For the subsequent unlimited-bank/playback/artwork overhaul, also complete [the current acceptance checklist](Docs/OVERHAUL.md).
+
 The previous version passed the user's 12 physical-iPhone Phase 1 checks. Repeat these checks on the new revision; previous results do not validate the new interface.
 
 ## Automated checks

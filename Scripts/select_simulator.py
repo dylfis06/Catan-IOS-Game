@@ -58,13 +58,26 @@ def select_simulator(devices, runtimes, destinations):
     return max(choices)
 
 
+def select_second_size(devices, runtimes, destinations, primary):
+    """Use a different display class, retaining all existing Xcode/ARM64 eligibility checks."""
+    primary_large = any(word in primary[3] for word in ('Max', 'Plus'))
+    filtered = {'devices': {runtime: [device for device in entries
+        if any(word in device.get('name', '') for word in ('Max', 'Plus')) != primary_large]
+        for runtime, entries in devices['devices'].items()}}
+    try:
+        return select_simulator(filtered, runtimes, destinations)
+    except ValueError as error:
+        raise ValueError('A second ARM64 iPhone display size is required (standard/SE and Plus/Max). '
+                         'Install an eligible second iPhone simulator; no size test is silently skipped.') from error
+
+
 def main():
     try:
-        selected = select_simulator(
-            json.loads(Path('simulators.json').read_text()),
-            json.loads(Path('runtimes.json').read_text()),
-            Path('simulator-destinations.log').read_text(),
-        )
+        devices = json.loads(Path('simulators.json').read_text())
+        runtimes = json.loads(Path('runtimes.json').read_text())
+        destinations = Path('simulator-destinations.log').read_text()
+        selected = select_simulator(devices, runtimes, destinations)
+        secondary = select_second_size(devices, runtimes, destinations, selected) if '--two-sizes' in sys.argv else None
     except (ValueError, KeyError, OSError) as error:
         print(f'Simulator selection failed: {error}', file=sys.stderr)
         return 1
@@ -72,6 +85,9 @@ def main():
     print(f'Selected {name}, iOS {".".join(map(str, runtime))}, arch=arm64, id={udid}', file=sys.stderr)
     # stdout is redirected to GITHUB_ENV; keep diagnostics on stderr.
     print(f'SIMULATOR_ID={udid}')
+    if secondary:
+        print(f'Second display size: {secondary[3]}, arm64, {secondary[2]}', file=sys.stderr)
+        print(f'SIMULATOR_SECOND_ID={secondary[2]}')
     return 0
 
 
