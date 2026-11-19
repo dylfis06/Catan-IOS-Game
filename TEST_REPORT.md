@@ -1,5 +1,15 @@
 # Actual validation report
 
+## November 19, 2026: final menu usability fixes
+
+Executed after the menu changes: **62 Swift XCTest tests passed**, **23 Python CI helper tests passed**, **1,000 simulations and 300 benchmark games completed with zero stalls/failures or illegal actions**. Repository structural validation and Swift grammar parsing passed for 26 files; `git diff --check` passed. These source checks do not type-check SwiftUI.
+
+Targeted simulator coverage was added for aligned 44-point quantity controls in both orientations, incoming Accept/Decline/Counteroffer visibility without scrolling, Done dismissal without accepting or losing a pending offer, pending-offer resume, New Game cancellation preserving the saved hand, Done labeling, and invalid/valid numeric seed handling. Existing simulator tests remain enabled.
+
+**Not executed:** Xcode compilation, simulator tests, runtime alignment/safe-area checks, or physical-device testing of this revision. GitHub Actions cannot validate unpushed local changes; push the commit to trigger the preserved two-size ARM64 UI workflow and unsigned IPA workflow. No local GitHub CLI was available for dispatch. No successful iOS result is claimed.
+
+Presentation changes are confined to `GameView.swift`, `ResourceArtwork.swift`, and `RootView.swift`, plus `HexfrontierUITests.swift`. The rules engine, artwork, AI, save format, bundle ID, and workflow files are unchanged. See `Docs/MENU_USABILITY.md` for behavior and acceptance details.
+
 ## November 19, 2026: resource, placement, trading, and terrain clarity
 
 Executed locally on Windows for this revision:

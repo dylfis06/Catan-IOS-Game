@@ -26,7 +26,7 @@ Confirm passes through existing revision/idempotency guards and engine validatio
 
 `InventoryProjection` computes `current − give + receive` with overflow checking. Zero draft quantities show only current inventory. Give rows are red with a minus sign; receive rows are green with a plus sign. The UI reads the live human hand and uses `TradePerspective` for incoming offers and counters. A negative projection explains an unaffordable incoming offer while Accept remains disabled by engine legality.
 
-The 44-point plus/minus controls prevent negative drafts and stop outgoing increases at live inventory. Compact rows fall back to two lines when space is limited, keeping each equation on one line. Draft changes never mutate the authoritative hand. Nonempty, two-sided, disjoint, affordable offers are required, and commit revalidates the live revision and rules. All proposals retain one original terms panel and one selectable transaction.
+The 44-point plus/minus controls prevent negative drafts and stop outgoing increases at live inventory. The subsequent menu usability update uses one horizontal row, a fixed identity width, a flexible monospaced equation field, and an 88-point control group anchored to the right. Draft changes never mutate the authoritative hand. Nonempty, two-sided, disjoint, affordable offers are required, and commit revalidates the live revision and rules. All proposals retain one original terms panel and one selectable transaction.
 
 ## Changed files
 

@@ -10,6 +10,8 @@ struct GameView: View {
     @State private var placementDismissed = false
     @State private var selected: GameAction?
     @State private var sheet: String?
+    @State private var lastAutoDecision: String?
+    @State private var editingCounter = false
     @State private var confirmEnd = false
     @State private var bundle = Resources()
     @State private var secondBundle = Resources()
@@ -37,11 +39,17 @@ struct GameView: View {
                     .onChange(of: store.preferences.reducedMotion) { _, _ in refresh(state) }
                     .onChange(of: store.preferences.zoomSensitivity) { _, _ in refresh(state) }
                     .onChange(of: reduceMotion) { _, _ in refresh(state) }
-                    .sheet(isPresented: Binding(get: { sheet != nil }, set: { if !$0 { sheet = nil } })) {
+                    .sheet(isPresented: Binding(get: { sheet != nil }, set: { if !$0 { closeSheet() } })) {
                         NavigationStack {
                             Group {
                                 switch sheet {
-                                case "decision": ScrollView { controls(store.displayState ?? state).padding() }.navigationTitle("Your decision")
+                                case "decision":
+                                    if let current = store.displayState, current.phase == .trade,
+                                       current.decisionPlayer == 0, let offer = current.trade {
+                                        incomingTrade(current, offer: offer)
+                                    } else {
+                                        ScrollView { controls(store.displayState ?? state).padding() }.navigationTitle("Your decision")
+                                    }
                                 case "players": playerDetails(state)
                                 case "ports": portDetails(state)
                                 case "trade": tradePanel(state)
@@ -52,8 +60,8 @@ struct GameView: View {
                                 case "locations": locations(state)
                                 default: RulesView()
                                 }
-                            }.toolbar { ToolbarItem(placement: .topBarTrailing) { Button("Done") { sheet = nil } } }
-                        }.tint(Theme.gold).presentationDetents([.medium, .large]).presentationDragIndicator(.visible)
+                            }.toolbar { ToolbarItem(placement: .topBarTrailing) { Button("Done") { closeSheet() } } }
+                        }.tint(Theme.gold).presentationDetents(sheet == "decision" ? [.large] : [.medium, .large]).presentationDragIndicator(.visible)
                     }
             }
         }
@@ -183,11 +191,57 @@ struct GameView: View {
                 Button("Trade responses") { sheet = "decision" }
             }
     }
+    private func decisionKey(_ state: GameState) -> String {
+        "\(state.phase.rawValue):\(state.revision):\(state.decisionPlayer)"
+    }
+    private func closeSheet() {
+        if sheet == "decision", let state = store.displayState { lastAutoDecision = decisionKey(state) }
+        sheet = nil; editingCounter = false
+        bundle = Resources(); secondBundle = Resources()
+    }
     private func showDecision(_ state: GameState) {
+        guard !store.presenting else { return }
         let expanded: [Phase] = [.discard, .steal, .monopoly, .plenty, .trade, .gameOver]
-        if !store.presenting && expanded.contains(state.phase) && (store.humanDecision || state.winner != nil) {
-            sheet = "decision"
-        } else if sheet == "decision" && state.broadcastTrade == nil { sheet = nil }
+        if expanded.contains(state.phase) && (store.humanDecision || state.winner != nil) {
+            let key = decisionKey(state)
+            if key != lastAutoDecision {
+                lastAutoDecision = key; editingCounter = false; sheet = "decision"
+            }
+        } else if sheet == "decision" && state.broadcastTrade == nil { closeSheet() }
+    }
+    private func incomingTrade(_ state: GameState, offer: TradeOffer) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Offer from \(state.players[offer.proposer].name)").font(.headline)
+                TradeSummary(offer: offer, viewer: 0)
+                let missing = offer.take.missing(from: state.players[0].resources)
+                if missing.total > 0 { Text("Missing: \(missing.description)").foregroundStyle(.secondary).accessibilityIdentifier("tradeMissing") }
+                if !state.players[offer.proposer].resources.contains(offer.give) { Text("The proposer no longer has the offered resources.") }
+                if editingCounter {
+                    Text("You Give").bold(); resourceSelection($bundle, limits: state.players[0].resources, sign: -1)
+                    Text("You Receive").bold(); resourceSelection($secondBundle, limits: nil, sign: 1)
+                }
+            }.padding()
+        }.navigationTitle(editingCounter ? "Counteroffer" : "Incoming trade")
+            .safeAreaInset(edge: .bottom) {
+                VStack(spacing: 8) {
+                    HStack {
+                        Button("Accept") { respondToTrade(.respond(accept: true), state: state, offer: offer) }
+                            .disabled(!state.legalActions(for: 0).contains(.respond(accept: true))).accessibilityIdentifier("acceptTrade")
+                        Button("Decline") { respondToTrade(.respond(accept: false), state: state, offer: offer) }
+                        if offer.counters < 2 { Button(editingCounter ? "Back" : "Counteroffer") { editingCounter.toggle() } }
+                    }
+                    if editingCounter {
+                        Button("Send counteroffer") { respondToTrade(.counter(give: bundle, take: secondBundle), state: state, offer: offer) }
+                            .disabled(!validExchange || !state.players[0].resources.contains(bundle))
+                    }
+                }.buttonStyle(CompactGameButton()).padding(8).frame(maxWidth: .infinity)
+                    .background(Theme.ocean).disabled(!store.inputEnabled)
+            }
+    }
+    private func respondToTrade(_ action: GameAction, state: GameState, offer: TradeOffer) {
+        store.send(action, expectedRevision: state.revision, tradeID: offer.id)
+        if store.state?.revision != state.revision { closeSheet() }
     }
     private func controls(_ state: GameState) -> some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -240,24 +294,7 @@ struct GameView: View {
             Text("Choose 2 resources (selected \(bundle.total)).").font(.subheadline)
             resourceSelection($bundle, limits: Resources(2, 2, 2, 2, 2))
             Button("Collect cards") { store.send(.plenty(bundle)) }.buttonStyle(CompactGameButton(primary: true)).disabled(bundle.total != 2)
-        case .trade:
-            if let offer = state.trade, state.decisionPlayer == 0 {
-                if state.broadcastTrade == nil {
-                    Text("Offer from \(state.players[offer.proposer].name)").font(.headline)
-                    TradeSummary(offer: offer, viewer: 0)
-                }
-                HStack { Button("Accept") { store.send(.respond(accept: true), expectedRevision: state.revision, tradeID: offer.id) }.disabled(!state.legalActions(for: 0).contains(.respond(accept: true))).accessibilityIdentifier("acceptTrade"); Button("Decline") { store.send(.respond(accept: false), expectedRevision: state.revision, tradeID: offer.id) } }.buttonStyle(CompactGameButton(primary: true))
-                let missing = offer.take.missing(from: state.players[0].resources)
-                if missing.total > 0 { Text("Missing: \(missing.description)").foregroundStyle(.secondary).accessibilityIdentifier("tradeMissing") }
-                if !state.players[offer.proposer].resources.contains(offer.give) { Text("The proposer no longer has the offered resources.").foregroundStyle(.secondary) }
-                if offer.counters < 2 {
-                    DisclosureGroup("Counteroffer") {
-                        Text("You Give"); resourceSelection($bundle, limits: state.players[0].resources, sign: -1)
-                        Text("You Receive"); resourceSelection($secondBundle, limits: nil, sign: 1)
-                        Button("Send counteroffer") { store.send(.counter(give: bundle, take: secondBundle), expectedRevision: state.revision, tradeID: offer.id) }.buttonStyle(CompactGameButton()).disabled(!validExchange || !state.players[0].resources.contains(bundle))
-                    }
-                }
-            }
+        case .trade: EmptyView()
         case .gameOver: EmptyView()
         }
     }

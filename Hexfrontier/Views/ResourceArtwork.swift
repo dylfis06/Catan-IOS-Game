@@ -75,12 +75,11 @@ struct TradeQuantityRow: View {
         }.buttonStyle(CompactGameButton())
     }
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 8) { identity; equation; controls }.fixedSize(horizontal: true, vertical: false)
-            VStack(alignment: .leading, spacing: 2) {
-                HStack { identity; Spacer(); controls }
-                equation
-            }
+        HStack(spacing: 6) {
+            identity.frame(width: 76, alignment: .leading)
+            equation.frame(maxWidth: .infinity, alignment: .trailing)
+                .minimumScaleFactor(0.7)
+            controls.frame(width: 88)
         }.frame(maxWidth: .infinity, alignment: .leading)
     }
 }

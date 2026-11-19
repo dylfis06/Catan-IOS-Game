@@ -32,7 +32,81 @@ final class HexfrontierUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["tradeMissing"].label.contains("1 Wood"))
         XCTAssertTrue(app.buttons["Decline"].isEnabled)
         XCTAssertTrue(app.buttons["Counteroffer"].exists)
+        XCTAssertTrue(accept.isHittable)
+        XCTAssertTrue(app.buttons["Decline"].isHittable)
+        XCTAssertTrue(app.buttons["Counteroffer"].isHittable)
+        XCUIDevice.shared.orientation = .landscapeLeft
+        XCTAssertTrue(accept.isHittable)
+        XCTAssertTrue(app.buttons["Decline"].isHittable)
+        XCTAssertTrue(app.buttons["Counteroffer"].isHittable)
         screenshot(app, "Unaffordable trade")
+    }
+    func testDoneDismissesPendingTradeWithoutResolvingOrReopeningIt() {
+        let app = scenario("-trade-unaffordable")
+        XCTAssertTrue(app.buttons["acceptTrade"].waitForExistence(timeout: 10))
+        app.buttons["Done"].tap()
+        XCTAssertTrue(app.buttons["reviewDecision"].waitForExistence(timeout: 5))
+        XCUIDevice.shared.orientation = .landscapeLeft
+        XCTAssertFalse(app.buttons["acceptTrade"].exists)
+        app.buttons["reviewDecision"].tap()
+        XCTAssertTrue(app.buttons["acceptTrade"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["acceptTrade"].isEnabled)
+        XCTAssertTrue(app.staticTexts["tradeMissing"].label.contains("1 Wood"))
+        app.buttons["Done"].tap()
+        app.buttons["Save and return to menu"].tap()
+        app.buttons["Continue expedition"].tap()
+        XCTAssertTrue(app.buttons["acceptTrade"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["acceptTrade"].isEnabled)
+    }
+    func testTradeQuantityControlsAlignInBothOrientations() {
+        let app = scenario("-game-actions")
+        XCTAssertTrue(app.buttons["Trade"].waitForExistence(timeout: 10))
+        for orientation in [UIDeviceOrientation.portrait, .landscapeLeft] {
+            XCUIDevice.shared.orientation = orientation
+            app.buttons["Trade"].tap()
+            var minusX: CGFloat?
+            var plusX: CGFloat?
+            for resource in ["wood", "brick", "wool", "wheat", "ore"] {
+                let minus = app.buttons["minus-give-resource-\(resource)"]
+                let plus = app.buttons["plus-give-resource-\(resource)"]
+                reveal(plus, in: app)
+                XCTAssertTrue(plus.isHittable)
+                XCTAssertGreaterThanOrEqual(plus.frame.width, 44)
+                XCTAssertGreaterThanOrEqual(minus.frame.height, 44)
+                if let x = minusX { XCTAssertEqual(minus.frame.minX, x, accuracy: 1) }
+                if let x = plusX { XCTAssertEqual(plus.frame.minX, x, accuracy: 1) }
+                minusX = minus.frame.minX; plusX = plus.frame.minX
+            }
+            screenshot(app, "Aligned trade controls \(orientation.rawValue)")
+            app.buttons["Done"].tap()
+        }
+    }
+    func testNewGameCancelPreservesExistingSaveAndDoneValidatesSeed() {
+        let app = scenario("-game-actions")
+        XCTAssertTrue(app.buttons["Trade"].waitForExistence(timeout: 10))
+        let hand = app.descendants(matching: .any)["hand-resource-wood"].firstMatch.label
+        app.buttons["Save and return to menu"].tap()
+        app.buttons["newGame"].tap()
+        app.buttons["Replace and configure"].tap()
+        XCTAssertTrue(app.buttons["startGame"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.buttons["startGame"].label, "Done")
+        app.buttons["Cancel new game"].tap()
+        app.buttons["Continue expedition"].tap()
+        XCTAssertTrue(app.buttons["Trade"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.descendants(matching: .any)["hand-resource-wood"].firstMatch.label, hand)
+        app.buttons["Save and return to menu"].tap()
+        app.buttons["newGame"].tap()
+        app.buttons["Replace and configure"].tap()
+        let seed = app.textFields["Optional numeric seed"]
+        reveal(seed, in: app)
+        seed.tap(); seed.typeText("18446744073709551616")
+        XCTAssertFalse(app.buttons["startGame"].isEnabled)
+        seed.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 20))
+        seed.typeText("42")
+        XCTAssertTrue(app.buttons["startGame"].isEnabled)
+        app.buttons["startGame"].tap()
+        XCTAssertTrue(app.buttons["Save and return to menu"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["startGame"].exists)
     }
     func testChooseOneBroadcastResponseThenResume() {
         let app = scenario("-trade-all-ready")

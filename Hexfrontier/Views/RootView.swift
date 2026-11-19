@@ -40,7 +40,7 @@ struct RootView: View {
                     case "settings": SettingsView()
                     case "stats": StatisticsView()
                     default: RulesView()
-                    } }.toolbar { ToolbarItem(placement: .topBarTrailing) { Button("Done") { sheet = nil } } }
+                    } }.toolbar { ToolbarItem(placement: .topBarTrailing) { if sheet != "setup" { Button("Done") { sheet = nil } } } }
                 }.tint(Theme.gold)
             }
             .confirmationDialog("Replace the unfinished saved expedition?", isPresented: $showReplace, titleVisibility: .visible) { Button("Replace and configure", role: .destructive) { sheet = "setup" } }
@@ -54,7 +54,10 @@ struct SetupView: View {
     @State private var levels: [Difficulty] = [.easy, .medium, .hard]
     @State private var seed = ""
     @State private var mode = BoardMode.balanced
-    @AppStorage("playerColorOffset") private var playerColor = 0
+    @AppStorage("playerColorOffset") private var savedPlayerColor = 0
+    @State private var playerColor = 0
+    @State private var starting = false
+    private var validSeed: Bool { seed.isEmpty || UInt64(seed) != nil }
     var body: some View {
         Form {
             Section("Your expedition") {
@@ -73,15 +76,26 @@ struct SetupView: View {
             }
             Section {
                 PlaybackSpeedPicker()
-                Button("Begin expedition") {
-                    let chosen: UInt64
-                    if seed.isEmpty { chosen = UInt64.random(in: 1...UInt64.max) }
-                    else if let parsed = UInt64(seed) { chosen = parsed }
-                    else { store.error = "Enter a whole-number seed between 0 and \(UInt64.max)."; return }
-                    store.start(difficulties: Array(levels.prefix(count - 1)), seed: chosen, mode: mode); dismiss()
-                }.accessibilityIdentifier("startGame")
+                if !validSeed { Text("Enter a whole-number seed between 0 and \(UInt64.max), or leave it empty.").foregroundStyle(.red) }
             }
         }.navigationTitle("New expedition")
+            .onAppear { playerColor = savedPlayerColor }
+            .interactiveDismissDisabled(starting)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button { dismiss() } label: { Image(systemName: "xmark").frame(minWidth: 44, minHeight: 44) }
+                        .accessibilityLabel("Cancel new game").disabled(starting)
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Done") {
+                        guard validSeed, !starting else { return }
+                        starting = true
+                        store.start(difficulties: Array(levels.prefix(count - 1)), seed: UInt64(seed) ?? UInt64.random(in: 1...UInt64.max), mode: mode)
+                        if store.inGame { savedPlayerColor = playerColor; dismiss() }
+                        else { starting = false }
+                    }.disabled(!validSeed || starting).accessibilityIdentifier("startGame")
+                }
+            }
     }
 }
 struct SettingsView: View {
