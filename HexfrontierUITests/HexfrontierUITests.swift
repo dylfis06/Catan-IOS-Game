@@ -2,6 +2,32 @@ import XCTest
 import UIKit
 
 final class HexfrontierUITests: XCTestCase {
+    func testDevelopmentDescriptionsWrapAndNewKnightCannotPlay() {
+        let app = scenario("-development-cards")
+        XCTAssertTrue(app.buttons["Cards"].waitForExistence(timeout: 10))
+        for orientation in [UIDeviceOrientation.portrait, .landscapeLeft] {
+            XCUIDevice.shared.orientation = orientation
+            app.buttons["Cards"].tap()
+            for (kind, text) in [("knight", "Largest Army"), ("victoryPoint", "hidden victory point"),
+                                 ("roadBuilding", "2 roads for free"), ("monopoly", "Every opponent"),
+                                 ("plenty", "same resource twice")] {
+                let description = app.staticTexts["description-" + kind]
+                reveal(description, in: app)
+                XCTAssertTrue(description.isHittable)
+                XCTAssertTrue(description.label.contains(text))
+                XCTAssertGreaterThan(description.frame.height, 0)
+                XCTAssertLessThanOrEqual(description.frame.maxX, app.frame.maxX)
+                if kind == "knight" {
+                    XCTAssertFalse(app.buttons["play-knight"].isEnabled)
+                    XCTAssertTrue(app.staticTexts["Purchased this turn"].exists)
+                } else if kind != "victoryPoint" {
+                    XCTAssertTrue(app.buttons["play-" + kind].isEnabled)
+                }
+            }
+            screenshot(app, "Development descriptions \(orientation.rawValue)")
+            app.buttons["Done"].tap()
+        }
+    }
     override func tearDown() {
         XCUIDevice.shared.orientation = .portrait
         super.tearDown()

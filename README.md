@@ -135,3 +135,9 @@ Rule references: [official rules](https://www.catan.com/understand-catan/game-ru
 ### Menu usability
 
 New expedition's **Done** creates the configured game; the top-left **X** cancels without replacing the save. Invalid numeric seeds disable Done. Existing replacement confirmation remains. Trade quantity controls align at the right edge of every row. Incoming offers open expanded with persistent action buttons; Done dismisses presentation without executing a trade or ending a turn. Pending decisions remain accessible through Review trade and survive save/resume. See [menu behavior and device checks](Docs/MENU_USABILITY.md).
+
+### Counteroffers and card explanations
+
+Trade equivalence compares the exact give/take bundles for both participant identities, including reversed proposer/responder perspectives. Identical counter terms become a normal, validated acceptance; unaffordable originals cannot execute. For All proposals, acceptance records a response and still waits for one selection. Distinct counteroffers remain available, with recent-term memory and the existing negotiation limit preventing repetition. Existing command/revision guards still prevent replayed exchanges.
+
+Every held development card now displays its effect immediately below its title, with wrapping text and the existing Play button. Restricted cards explain whether they were purchased this turn, another card has already been played, or the current phase prevents play. Descriptions do not expose opponents' cards or change timing, effects, or the unlimited bank.

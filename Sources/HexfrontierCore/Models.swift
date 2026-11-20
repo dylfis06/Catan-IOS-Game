@@ -71,6 +71,17 @@ public enum DevelopmentCard: String, Codable, CaseIterable, Sendable {
         case .roadBuilding: return "Road Building"; case .monopoly: return "Monopoly"; case .plenty: return "Year of Plenty" }
     }
 }
+public extension DevelopmentCard {
+    var explanation: String {
+        switch self {
+        case .knight: return "Move the robber to another hex and steal one random resource from an eligible opponent. Played Knights count toward Largest Army."
+        case .victoryPoint: return "Worth 1 hidden victory point. Counts toward winning the game, even on the turn you purchase it."
+        case .roadBuilding: return "Build up to 2 roads for free, following normal placement rules."
+        case .monopoly: return "Choose one resource. Every opponent gives you all the cards they have of that resource."
+        case .plenty: return "Choose 2 resources to receive from the unlimited bank. You may choose the same resource twice."
+        }
+    }
+}
 public struct HeldCard: Codable, Equatable, Sendable {
     public var kind: DevelopmentCard
     public var boughtOnTurn: Int
@@ -117,6 +128,17 @@ public struct TradeOffer: Codable, Equatable, Sendable {
     public var counters: Int = 0
     public init(proposer: Int, responder: Int, give: Resources, take: Resources, counters: Int = 0, id: Int? = nil) {
         self.id = id; self.proposer = proposer; self.responder = responder; self.give = give; self.take = take; self.counters = counters
+    }
+}
+public extension TradeOffer {
+    /// Compare participant-directed bundles, ignoring presentation and negotiation metadata.
+    func isEconomicallyEquivalent(to other: TradeOffer) -> Bool {
+        guard proposer != responder, other.proposer != other.responder else { return false }
+        if proposer == other.proposer && responder == other.responder {
+            return give == other.give && take == other.take
+        }
+        return proposer == other.responder && responder == other.proposer
+            && give == other.take && take == other.give
     }
 }
 /// One proposal, collected in seat order. No exchange occurs until the proposer chooses.

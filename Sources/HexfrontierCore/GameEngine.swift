@@ -172,9 +172,14 @@ public struct GameEngine: Sendable {
             events.append(GameEvent(.trade, p, accept ? (state.broadcastTrade != nil ? "Accepted proposal; awaiting selection" : "Accepted the trade") : "Declined the trade", otherPlayer: offer.proposer))
         case .counter(let give, let take):
             try require(phase == .trade)
-            guard let old = state.trade, old.counters < 2 else { throw RuleError("No further counteroffers are allowed.") }
+            guard let old = state.trade else { throw RuleError("No trade is pending.") }
             let offer = TradeOffer(proposer: p, responder: old.proposer, give: give, take: take, counters: old.counters + 1, id: old.id)
+            if offer.isEconomicallyEquivalent(to: old) {
+                return try commit(.respond(accept: true), by: p)
+            }
+            guard old.counters < 2 else { throw RuleError("No further counteroffers are allowed.") }
             try validateTrade(offer, requireReceiver: false)
+            rememberOffer(proposer: p, responder: old.proposer, give: give, take: take)
             if state.broadcastTrade != nil { recordResponse(player: p, reply: .countered, offer: offer) }
             else { state.trade = offer }
             events.append(GameEvent(.trade, p, "Counteroffered \(give.description) for \(take.description)"))

@@ -402,7 +402,25 @@ struct GameView: View {
             ForEach(DevelopmentCard.allCases, id: \.self) { kind in
                 let count = state.players[0].cards.filter { $0.kind == kind }.count
                 if count > 0 {
-                    HStack { Text(kind.name); Spacer(); Text("×\(count)"); if kind != .victoryPoint { Button("Play") { sheet = nil; store.send(.play(kind)) }.disabled(!state.playableCards(0).contains(kind)) } }
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack {
+                            Text(kind.name).font(.headline); Spacer(); Text("×\(count)")
+                            if kind != .victoryPoint {
+                                Button("Play") { sheet = nil; store.send(.play(kind)) }
+                                    .disabled(!state.playableCards(0).contains(kind))
+                                    .accessibilityIdentifier("play-" + kind.rawValue)
+                            }
+                        }
+                        Text(kind.explanation).font(.subheadline).foregroundStyle(.secondary)
+                            .lineLimit(nil).fixedSize(horizontal: false, vertical: true)
+                            .accessibilityIdentifier("description-" + kind.rawValue)
+                        if kind != .victoryPoint && !state.playableCards(0).contains(kind) {
+                            Text(state.playedDevelopment ? "Already played a card this turn" :
+                                state.players[0].cards.filter { $0.kind == kind }.allSatisfy { $0.boughtOnTurn >= state.turn } ?
+                                "Purchased this turn" : "Unavailable in this phase")
+                                .font(.caption).foregroundStyle(.secondary).lineLimit(nil)
+                        }
+                    }.padding(.vertical, 6)
                 }
             }
             if state.players[0].cards.isEmpty { Text("Your development hand is empty.") }

@@ -37,6 +37,20 @@ public struct AIObservation: Sendable {
 }
 
 public enum AIPlayer {
+    /// Shared final gate for generated terms; legal acceptance includes both players' affordability.
+    static func counterResponse(_ o: AIObservation, give: Resources, take: Resources) -> GameAction {
+        guard let original = o.trade else { return .respond(accept: false) }
+        let proposed = TradeOffer(proposer: o.player, responder: original.proposer, give: give, take: take)
+        if proposed.isEconomicallyEquivalent(to: original) {
+            return .respond(accept: o.legal.contains(.respond(accept: true)))
+        }
+        guard original.counters < 2, o.hand.contains(give),
+              !o.recentOffers.contains(where: {
+                  o.turn - $0.turn <= o.scores.count * 3 && proposed.isEconomicallyEquivalent(to:
+                    TradeOffer(proposer: $0.proposer, responder: $0.responder, give: $0.give, take: $0.take))
+              }) else { return .respond(accept: false) }
+        return .counter(give: give, take: take)
+    }
     public static func choose(_ o: AIObservation, difficulty: Difficulty) -> GameAction {
         var random = SeededRandom(seed: UInt64(o.revision &* 31 &+ o.player &* 997 &+ 1))
         let production = expectedProduction(o)
@@ -73,7 +87,7 @@ public enum AIPlayer {
                 var request = offer.give
                 if let r = Resource.allCases.filter({ offer.give[$0] > 0 && offer.give[$0] < Int.max - 1 }).max(by: { value($0) < value($1) }) {
                     request[r] += 1
-                    return .counter(give: offer.take, take: request)
+                    return counterResponse(o, give: offer.take, take: request)
                 }
             }
             return .respond(accept: false)

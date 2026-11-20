@@ -1,5 +1,17 @@
 # Actual validation report
 
+## November 19, 2026: counteroffer equivalence and development-card descriptions
+
+**Executed on Windows:** 69 Swift XCTest tests passed with zero failures, including seven new counteroffer tests and the existing development-card effect/timing tests. The final run also verifies that all three difficulties accept a favorable original proposal. All 23 Python CI helper tests and structural/Swift grammar validation passed. Grammar parsing is not SwiftUI type checking.
+
+The 1,000-game simulation batch (seeds 1–1000) completed with **zero stalled/failed games and zero illegal actions**, mean 79.034 turns. The 300-game mixed-difficulty benchmark (seeds 10001–10300) also completed with **zero stalls/failures and zero illegal actions**; wins were Easy 11, Medium 101, Hard 188. These results characterize this batch, not optimal-strategy guarantees.
+
+The new tests compare all five quantities and both participant identities in either direction; distinguish changed amounts/types; convert identical counters to normal acceptance; reject unaffordable originals atomically; verify replay protection and normal feedback; preserve deferred All acceptance and single selection; check all difficulties and bounded negotiation; and suppress recently repeated counter terms. Existing card rules remain covered by the unchanged engine tests, including purchase-turn restrictions, hidden victory scoring, robber/Knight, Monopoly, Plenty, and free roads.
+
+Implementation files: `Sources/HexfrontierCore/Models.swift` adds computed trade equivalence and card explanation text (no saved fields); `AI.swift` adds a final counter-response gate using legal acceptance and recent terms; `GameEngine.swift` normalizes identical counters through the existing acceptance transaction and remembers distinct counter terms. `Hexfrontier/Views/GameView.swift` displays wrapping descriptions and restriction reasons under held cards. `GameStore.swift` adds an isolated debug UI fixture. `CounterofferTests.swift` and `HexfrontierUITests.swift` provide regression coverage.
+
+**Pending macOS/iPhone:** Xcode build and simulator execution of the new portrait/landscape descriptions test, including readable wrapping, visible Play controls, and a disabled newly purchased Knight. No iOS compilation or runtime result is claimed. Workflow files, bundle identifier, save schema, artwork, and existing menu behavior are unchanged. Push the commit to run the existing simulator and unsigned IPA workflows.
+
 ## November 19, 2026: final menu usability fixes
 
 Executed after the menu changes: **62 Swift XCTest tests passed**, **23 Python CI helper tests passed**, **1,000 simulations and 300 benchmark games completed with zero stalls/failures or illegal actions**. Repository structural validation and Swift grammar parsing passed for 26 files; `git diff --check` passed. These source checks do not type-check SwiftUI.

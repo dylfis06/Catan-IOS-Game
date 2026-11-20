@@ -78,12 +78,18 @@ struct Statistics: Codable {
            let value = Int(setting.replacingOccurrences(of: "-speed-", with: "")), let speed = PlaybackSpeed(rawValue: value) {
             preferences.speed = speed
         }
-        guard arguments.contains("-trade-unaffordable") || arguments.contains("-trade-all-ready") || arguments.contains("-game-actions") || arguments.contains("-roll-production") || arguments.contains("-placement-setup") else { return }
+        guard arguments.contains("-trade-unaffordable") || arguments.contains("-trade-all-ready") || arguments.contains("-game-actions") || arguments.contains("-roll-production") || arguments.contains("-placement-setup") || arguments.contains("-development-cards") else { return }
         var state = try GameState(players: [Player(name: "You"), Player(name: "Rowan", difficulty: .medium), Player(name: "Mira", difficulty: .medium)], seed: 42)
         state.active = 0; state.phase = .actions; state.turn = 1
         state.players[0].resources = Resources(2, 0)
         state.players[1].resources = Resources(0, 2)
         state.players[2].resources = Resources(0, 2)
+        if arguments.contains("-development-cards") {
+            for kind in DevelopmentCard.allCases {
+                if let index = state.deck.firstIndex(of: kind) { state.deck.remove(at: index) }
+                state.players[0].cards.append(HeldCard(kind, turn: kind == .knight ? state.turn : 0))
+            }
+        }
         if arguments.contains("-placement-setup") {
             state.phase = .setupSettlement; state.turn = 0
             state.setupOrder = [0, 1, 2, 2, 1, 0]; state.setupIndex = 0
