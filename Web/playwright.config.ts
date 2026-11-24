@@ -1,0 +1,2 @@
+import {defineConfig,devices} from '@playwright/test';
+export default defineConfig({testDir:'tests/browser',timeout:60000,use:{baseURL:process.env.BASE_URL||'http://localhost:5173',trace:'retain-on-failure'},webServer:process.env.BASE_URL?undefined:{command:'npm run dev',url:'http://localhost:5173',reuseExistingServer:true},projects:[{name:'desktop',use:{...devices['Desktop Chrome']}},{name:'phone',use:{...devices['iPhone 13'],defaultBrowserType:'chromium'}}]});

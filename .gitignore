@@ -16,3 +16,12 @@ runtimes.json
 __pycache__/
 dist/
 *.ipa
+node_modules/
+Web/dist/
+Web/test-results/
+Web/playwright-report/
+Server/.build/
+Server/.swiftpm/
+Deploy/.env
+web-audit.json
+*.backup
