@@ -14,6 +14,65 @@ actor MemoryStore {
     func failing() { fail = true }
 }
 final class SessionTests: XCTestCase {
+    func configured(state: GameState) throws -> (RoomDocument, RoomSession, MemoryStore) {
+        var document = try RoomDocument(code: "ABC234", name: "Host", hash: "host", count: 3)
+        for p in 1...2 { document.seats[p].name = "Friend \(p)"; document.seats[p].credentialHash = "human\(p)"; document.seats[p].expires = Date().addingTimeInterval(86400) }
+        document.game = SaveData(state: state)
+        let db = MemoryStore()
+        return (document, try RoomSession(document) { try await db.save($0, previous: $1) }, db)
+    }
+    func testPendingTradeReconnectAndSingleExchange() async throws {
+        var state = try GameState(players: [Player(name: "Host"), Player(name: "Friend 1"), Player(name: "Friend 2")], seed: 42)
+        state.phase = .actions; state.active = 0; state.turn = 1
+        state.players[0].resources = .one(.lumber, 2); state.players[1].resources = .one(.ore)
+        let (_, room, db) = try configured(state: state)
+        let proposal = ClientMessage(room: "ABC234", sequence: 0, operation: "action", action: ActionDTO(type: "offer", index: 1, give: [2,0,0,0,0], take: [0,0,0,0,1]))
+        _ = try await room.command(proposal, hash: "host")
+        let persisted = await db.read(), saved = try XCTUnwrap(persisted)
+        let restored = try RoomSession(saved) { try await db.save($0, previous: $1) }
+        let pending = try await restored.snapshot(hash: "human1")
+        XCTAssertEqual(pending.game?.phase, .trade); XCTAssertEqual(pending.game?.decisionPlayer, 1)
+        let accept = ClientMessage(room: "ABC234", sequence: pending.sequence, operation: "action", action: ActionDTO(type: "respond", accept: true, tradeID: pending.game?.trade?.id))
+        _ = try await restored.command(accept, hash: "human1")
+        _ = try await restored.command(accept, hash: "human1")
+        let after = try await restored.snapshot(hash: "host")
+        XCTAssertEqual(after.game?.hand, [0,0,0,0,1]); XCTAssertEqual(after.game?.phase, .actions)
+        let rival = try await restored.snapshot(hash: "human1")
+        XCTAssertEqual(rival.game?.hand, [2,0,0,0,0])
+    }
+    func testDiscardRecoveryAndRobberDecision() async throws {
+        var state = try GameState(players: [Player(name: "Host"), Player(name: "Friend 1"), Player(name: "Friend 2")], seed: 42)
+        state.phase = .discard; state.active = 0; state.turn = 1
+        state.players[0].resources = .one(.lumber, 8); state.players[1].resources = .one(.ore, 8); state.discards = [0:4,1:4]
+        let (_, room, db) = try configured(state: state)
+        _ = try await room.command(ClientMessage(room: "ABC234", sequence: 0, operation: "action", action: ActionDTO(type: "discard", give: [4,0,0,0,0])), hash: "host")
+        let persisted = await db.read(), saved = try XCTUnwrap(persisted)
+        let restored = try RoomSession(saved) { try await db.save($0, previous: $1) }
+        let pending = try await restored.snapshot(hash: "human1")
+        XCTAssertEqual(pending.game?.discardCount, 4)
+        _ = try await restored.command(ClientMessage(room: "ABC234", sequence: pending.sequence, operation: "action", action: ActionDTO(type: "discard", give: [0,0,0,0,4])), hash: "human1")
+        let robber = try await restored.snapshot(hash: "host")
+        XCTAssertEqual(robber.game?.phase, .robber)
+        let move = try XCTUnwrap(robber.game?.legal.first { $0.type == "moveRobber" })
+        _ = try await restored.command(ClientMessage(room: "ABC234", sequence: robber.sequence, operation: "action", action: move), hash: "host")
+        let result = try await restored.snapshot(hash: "host")
+        XCTAssertNotEqual(result.game?.robber, state.robber)
+    }
+    func testConflictingConcurrentCommandsCommitOnce() async throws {
+        let (room, _) = try await make(3)
+        let view = try await room.snapshot(hash: "host"), p = view.game!.decisionPlayer
+        let hash = p == 0 ? "host" : "human\(p)", own = try await room.snapshot(hash: p == 0 ? "host" : "human\(p)")
+        let action = own.game!.legal[0]
+        let count = await withTaskGroup(of: Int.self, returning: Int.self) { group in
+            for _ in 0..<2 { group.addTask {
+                do { _ = try await room.command(ClientMessage(room: own.room, sequence: own.sequence, operation: "action", action: action), hash: hash); return 1 } catch { return 0 }
+            } }
+            var successes = 0; for await result in group { successes += result }; return successes
+        }
+        XCTAssertEqual(count, 1)
+        let after = try await room.snapshot(hash: hash)
+        XCTAssertEqual(after.sequence, own.sequence + 1)
+    }
     func make(_ humans: Int, count: Int = 3) async throws -> (RoomSession, MemoryStore) {
         let doc = try RoomDocument(code: "ABC234", name: "Host", hash: "host", count: count)
         let db = MemoryStore()
