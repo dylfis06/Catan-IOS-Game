@@ -1,0 +1,52 @@
+name: hexfrontier
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: hexfrontier
+      POSTGRES_DB: hexfrontier
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in Deploy/.env}
+    volumes: [database:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U hexfrontier -d hexfrontier']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    logging: {driver: json-file, options: {max-size: 10m, max-file: '3'}}
+  server:
+    build: {context: .., dockerfile: Deploy/Dockerfile.server}
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://hexfrontier:${POSTGRES_PASSWORD}@db:5432/hexfrontier?sslmode=disable
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-http://localhost:5173}
+      ALLOW_INSECURE_LAN: ${ALLOW_INSECURE_LAN:-false}
+      PORT: '8080'
+    depends_on: {db: {condition: service_healthy}}
+    ports: ['127.0.0.1:8080:8080']
+    healthcheck:
+      test: [CMD, curl, -fsS, 'http://localhost:8080/api/health']
+      interval: 15s
+      timeout: 5s
+      retries: 10
+    logging: {driver: json-file, options: {max-size: 10m, max-file: '3'}}
+  web:
+    build: {context: .., dockerfile: Deploy/Dockerfile.web}
+    restart: unless-stopped
+    ports: ['${WEB_BIND:-127.0.0.1}:${WEB_PORT:-8088}:80']
+    depends_on: {server: {condition: service_healthy}}
+    healthcheck:
+      test: [CMD, wget, -q, --spider, 'http://127.0.0.1/']
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    logging: {driver: json-file, options: {max-size: 10m, max-file: '3'}}
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    profiles: [tunnel]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment: {TUNNEL_TOKEN: '${TUNNEL_TOKEN:-}'}
+    depends_on: {web: {condition: service_healthy}}
+volumes:
+  database:

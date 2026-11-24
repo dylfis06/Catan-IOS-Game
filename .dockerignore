@@ -1,0 +1,17 @@
+.git
+.build
+.swiftpm
+.validation-tools
+**/node_modules
+**/.build
+**/.swiftpm
+**/dist
+**/test-results
+**/playwright-report
+Deploy/.env
+*.log
+*results.json
+*.backup
+Hexfrontier
+Hexfrontier.xcodeproj
+HexfrontierUITests

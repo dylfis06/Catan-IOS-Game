@@ -1,6 +1,8 @@
 # Hexfrontier
 
-A native, offline iOS/iPadOS settlement strategy game, with a platform-independent Swift rules engine. Original SwiftUI presentation and procedural SpriteKit artwork; no web view, server, account, or third-party runtime dependency.
+A native, offline iOS/iPadOS settlement strategy game, with a platform-independent Swift rules engine. The native app uses SwiftUI and SpriteKit and requires no server or account.
+
+An additional React/PixiJS browser client and authoritative Swift/Vapor multiplayer server are under development in `Web/` and `Server/`. Browser games require a connection and persist in PostgreSQL. They reuse the native game's Swift rules and AI. See [WEB_README.md](WEB_README.md) for Windows setup, [TESTING.md](TESTING.md) for actual validation and remaining gates, and [PROXMOX_DEPLOYMENT.md](PROXMOX_DEPLOYMENT.md) for deployment instructions. The existing native app and iOS workflows remain intact.
 
 **Development build, not a verified release candidate.** The Windows Swift core has passed 54 XCTest tests and a fresh 1,000-game simulation batch with no stalls or illegal actions. The user reports that GitHub Actions now successfully builds the unsigned simulator app and passes simulator UI tests. The user has since installed the IPA on a physical iPhone and reports all 12 Phase 1 checks passed, including setup, rendering, AI placement, and save/resume. This gameplay/animation overhaul requires a fresh CI build and device review; earlier iPhone results do not validate this revision. See [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) and [TEST_REPORT.md](TEST_REPORT.md) for validation and remaining work. The checked-in Xcode project opens without reconstruction on a Mac.
 

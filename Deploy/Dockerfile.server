@@ -1,0 +1,14 @@
+FROM swift:6.4.2-jammy AS build
+WORKDIR /workspace
+COPY Package.swift ./
+COPY Sources ./Sources
+COPY Tests ./Tests
+COPY Server ./Server
+RUN cd Server && swift build -c release --product HexfrontierServer
+FROM swift:6.4.2-jammy-slim
+RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates libssl3 && rm -rf /var/lib/apt/lists/* && useradd --create-home --uid 10001 hexfrontier
+WORKDIR /app
+COPY --from=build /workspace/Server/.build/release/HexfrontierServer /app/HexfrontierServer
+USER hexfrontier
+EXPOSE 8080
+CMD ["/app/HexfrontierServer", "serve", "--hostname", "0.0.0.0"]
