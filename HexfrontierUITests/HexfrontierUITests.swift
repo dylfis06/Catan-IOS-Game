@@ -199,8 +199,8 @@ final class HexfrontierUITests: XCTestCase {
     func testAllOfferHasOneTermsPanelAndSharedResourceArtwork() {
         let app = scenario("-trade-all-ready")
         XCTAssertTrue(app.buttons["chooseTrade1"].waitForExistence(timeout: 10))
-        XCTAssertEqual(app.staticTexts["You Give"].count, 1)
-        XCTAssertEqual(app.staticTexts["You Receive"].count, 1)
+        XCTAssertEqual(app.staticTexts.matching(identifier: "You Give").count, 1)
+        XCTAssertEqual(app.staticTexts.matching(identifier: "You Receive").count, 1)
         screenshot(app, "Single All proposal")
         app.buttons["Done"].tap()
         XCTAssertTrue(app.descendants(matching: .any)["hand-resource-wool"].firstMatch.exists)
