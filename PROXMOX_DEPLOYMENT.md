@@ -32,4 +32,4 @@ docker compose --project-directory Deploy up -d --wait
 
 Restore replaces the current database contents; do this only on the intended instance. Test restoration in a separate environment first. Existing browser seat cookies work only when their corresponding persisted credentials remain in the restored database.
 
-Deploy/update.sh builds and starts the reviewed checkout without deleting volumes. Inspect migration changes before updating. Rollback may require the matching database backup when storage schemas change. Keep one authoritative server replica. Initial compilation and integration tests remain a release gate; see TESTING.md for actual verification status.
+Deploy/update.sh builds and starts the reviewed checkout without deleting volumes. Inspect migration changes before updating. Rollback may require the matching database backup when storage schemas change. Keep one authoritative server replica. Local container builds and integration checks passed; validate the actual deployment host and devices before release. See TESTING.md for the exact coverage and remaining checks.

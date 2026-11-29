@@ -11,6 +11,7 @@ actor Hub {
     var rooms: [String: Task<RoomSession, Error>] = [:]
     var peers: [String: [UUID: Peer]] = [:]
     var pumping: Set<String> = []
+    var repump: Set<String> = []
     var rates: [String: (Date, Int)] = [:]
     init(_ repository: Repository) { self.repository = repository }
     func limit(_ key: String, maximum: Int, seconds: Double = 60) throws {
@@ -59,6 +60,9 @@ actor Hub {
               peers[code, default: [:]].values.filter({ $0.hash == hash }).count < 2 else { throw Abort(.tooManyRequests) }
         let id = UUID(); peers[code, default: [:]][id] = Peer(socket: socket, hash: hash, seatID: view.seats[view.viewer].id)
         socket.onClose.whenComplete { _ in Task { await self.detach(code, id: id) } }
+        // WebSocketKit callback storage is event-loop bound, even when our caller is an actor.
+        try await socket.eventLoop.submit {
+        socket.pingInterval = .seconds(20)
         socket.onText { socket, text in
             Task {
                 guard text.utf8.count <= 16_384 else { try? await socket.close(code: .messageTooLarge); return }
@@ -79,6 +83,7 @@ actor Hub {
             }
         }
         socket.onBinary { socket, _ in socket.close(promise: nil) }
+        }.get()
         await publish(code); kick(code)
     }
     func failure(_ socket: WebSocket, error: Error) async {
@@ -94,12 +99,18 @@ actor Hub {
         }
     }
     func kick(_ code: String) {
-        guard !pumping.contains(code), peers[code]?.isEmpty == false else { return }
+        guard peers[code]?.isEmpty == false else { return }
+        // A human commit can finish while an existing pump is yielding out of stepBot.
+        // Remember that wake-up instead of leaving the next bot turn stalled.
+        guard !pumping.contains(code) else { repump.insert(code); return }
         pumping.insert(code)
         Task { await self.pump(code) }
     }
     func pump(_ code: String) async {
-        defer { pumping.remove(code) }
+        defer {
+            pumping.remove(code)
+            if repump.remove(code) != nil { kick(code) }
+        }
         do {
             let session = try await room(code)
             var count = 0

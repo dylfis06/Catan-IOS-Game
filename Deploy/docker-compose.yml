@@ -48,5 +48,24 @@ services:
     command: tunnel --no-autoupdate run
     environment: {TUNNEL_TOKEN: '${TUNNEL_TOKEN:-}'}
     depends_on: {web: {condition: service_healthy}}
+  tests:
+    profiles: [test]
+    build: {context: .., dockerfile: Deploy/Dockerfile.server, target: build}
+    environment:
+      DATABASE_URL: postgres://hexfrontier:${POSTGRES_PASSWORD}@db:5432/hexfrontier?sslmode=disable
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-http://localhost:8088}
+    depends_on: {db: {condition: service_healthy}}
+    volumes:
+      - ../Package.swift:/workspace/Package.swift:ro
+      - ../Sources:/workspace/Sources:ro
+      - ../Tests:/workspace/Tests:ro
+      - ../Server/Package.swift:/workspace/Server/Package.swift:ro
+      - ../Server/Sources:/workspace/Server/Sources:ro
+      - ../Server/Tests:/workspace/Server/Tests:ro
+      - server-test-build:/workspace/Server/.build
+      - core-test-build:/workspace/.build
+    command: [sh, -c, 'swift test --package-path Server -c release && swift test -c release']
 volumes:
   database:
+  server-test-build:
+  core-test-build:

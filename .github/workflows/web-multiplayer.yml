@@ -34,7 +34,7 @@ jobs:
       - run: swift test --package-path Server
   integration:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -47,8 +47,8 @@ jobs:
         working-directory: Web
       - name: Independent browser sessions against real backend
         working-directory: Web
-        env: {BASE_URL: 'http://localhost:8088', INTEGRATION: '1'}
-        run: npm run test:e2e
+        env: {BASE_URL: 'http://localhost:8088', INTEGRATION: '1', FULL_MATCH: '1'}
+        run: npm run test:e2e -- --workers=2
       - name: Database survives server restart
         run: node Web/scripts/restart-test.mjs
       - name: Diagnostics

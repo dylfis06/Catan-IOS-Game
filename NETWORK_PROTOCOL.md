@@ -21,7 +21,7 @@ Example:
 {"version":1,"room":"ABC234","id":"3c15da41-4039-4f74-81c0-59bda33a00db","sequence":8,"operation":"action","action":{"type":"roll"}}
 ```
 
-The Swift ActionDTO in Sources/HexfrontierMultiplayer/Protocol.swift is the canonical action mapping. Its typed fields include index, resource, otherResource, card, accept, give, take, and tradeID. Resource bundles are exactly five integers in wood/brick/wool/wheat/ore order. Trading responses must carry the current trade UUID. The browser receives legal actions from the engine instead of implementing game rules.
+The Swift ActionDTO in Sources/HexfrontierMultiplayer/Protocol.swift is the canonical action mapping. Its typed fields include index, resource, otherResource, card, accept, give, take, and tradeID. Resource bundles are exactly five integers in wood/brick/wool/wheat/ore order. Trading responses must carry the current integer trade ID. The browser receives legal actions from the engine instead of implementing game rules.
 
 Snapshots include `version`, `type:"snapshot"`, room, matchID, sequence, eventSequence, viewer, host, seats, mode, and optional game. Game snapshots contain public board, pieces, scores, resource/card counts, history, and only the viewing player's actual hand/cards/legal actions. No RNG state, seed, development deck, credential hashes, or opponents' hands are serialized. The database document is never a response DTO.
 

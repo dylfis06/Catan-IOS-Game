@@ -7,7 +7,7 @@ The browser client uses React, TypeScript and PixiJS. Its authoritative rules an
 Install Node.js 22, Docker Desktop with Linux containers, and the Swift toolchain described in the root README. Complete any Windows restart requested by WSL before using Docker. From PowerShell in the repository:
 
 ```powershell
-Copy-Item Deploy/.env.example Deploy/.env
+if (!(Test-Path Deploy/.env)) { Copy-Item Deploy/.env.example Deploy/.env }
 # Edit Deploy/.env: choose a random hexadecimal POSTGRES_PASSWORD.
 # For the complete container stack set PUBLIC_ORIGIN=http://localhost:8088
 docker compose --project-directory Deploy up -d --build --wait
@@ -37,6 +37,10 @@ npm.cmd run test:e2e
 ```
 
 For real backend browser tests, run the complete container stack with origin 8088, then set `$env:BASE_URL='http://localhost:8088'` and `$env:INTEGRATION='1'` before `npm.cmd run test:e2e`. See TESTING.md for coverage and verification limits.
+
+Run the Linux Swift/server tests against PostgreSQL with `docker compose --project-directory Deploy --profile test run --build --rm tests`. The test profile reuses the server build image; it does not publish additional ports. Use a disposable local database for automated tests. Set `$env:FULL_MATCH='1'` to include the longer real-network match through victory; run browser integration tests with `npm.cmd run test:e2e -- --workers=2`.
+
+The first Linux build can take several minutes. Subsequent test runs can omit `--build`; the test profile mounts current source read-only and retains separate Linux compiler-cache volumes. On constrained Windows hosts, use `--workers=1` for browser integration tests. After creating the local `hexfrontier-tests` image, `docker compose --project-directory Deploy build --build-arg BUILD_IMAGE=hexfrontier-tests server` can reuse its compiler outputs. Only use a trusted local builder image; CI and normal builds default to the official Swift image.
 
 ## Installation and data
 

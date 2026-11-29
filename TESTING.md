@@ -4,9 +4,15 @@
 
 The saved Windows Swift test run passed 69 core tests and 7 multiplayer actor tests (76 total). Actor coverage includes complete matches with mixed player counts, private snapshots, duplicate delivery, stale/conflicting commands, persistence failure, pending trade recovery, and discard/robber recovery. These are engine/session tests, not network tests.
 
-On 2026-11-24 the production frontend build and all 3 Vitest tests passed again. The build reports a 572 kB main JavaScript chunk warning. Chromium desktop and phone-viewport menu checks also passed again (2 tests); 8 real-server browser checks were skipped without INTEGRATION=1. Phone viewport emulation is not a real iPhone or Safari test. Compose configuration validation and JavaScript syntax checks for the service worker and restart script passed.
+The production frontend build and all 3 Vitest tests passed again on 2026-11-28. The build retains a nonfatal main-chunk size warning. Chromium desktop and phone-viewport menu checks passed (2 tests). All 8 real-server multiplayer scenarios passed across the desktop run on November 24 and phone run on November 28: 2 humans/1 bot, 3 humans, 4 humans, and 1 human/3 bots on each viewport. Each uses independent authenticated clients, actual PostgreSQL persistence, a placement through the visible UI, synchronized state, duplicate/stale command rejection, reload/rejoin, and private-view checks.
 
-The Vapor dependency graph resolves on Windows, but compilation fails in upstream native dependencies (Unix headers and BoringSSL). The production server targets Linux. Docker Desktop and WSL were installed on 2026-11-24. Virtual Machine Platform was enabled with exit code 3010 (restart required); Windows must restart before Docker's Linux engine can run. Successful Linux server compilation, PostgreSQL integration, and real multiplayer browser tests must be recorded after the runtime starts. Do not treat the workflows' existence as a passing CI run.
+A complete real-network match passed on November 24: one browser-controlled human seat and three server bots played from setup to an engine-declared 10-point victory. The test took 3.9 minutes and captured the actual victory dialog. An active-game process-restart test passed on November 28: the saved settlement, full private game view, room sequence, and idempotency receipt survived a real server restart; replaying the command did not duplicate the placement. These results were obtained against the local Docker stack, not mock responses.
+
+Desktop and portrait board screenshots were inspected. Phone viewport emulation is not a real iPhone or Safari test. Compose configuration validation and JavaScript syntax checks for the service worker and restart script passed.
+
+The Linux release server compiled successfully using Swift 6.4.2 in Docker. On 2026-11-28, all 78 Linux XCTest tests passed: 69 core, 7 multiplayer-session, and 2 live HTTP/PostgreSQL tests. The latter open real loopback HTTP connections and verify authentication, origin rejection, private snapshots, persisted pending trades/discards, and duplicate-command handling. PostgreSQL, the server, and nginx passed their health checks. Direct Windows Vapor compilation remains unsupported by its native dependencies; the independent game package still supports Windows. No new GitHub Actions or Xcode build result is claimed.
+
+The first real browser run found a WebSocketKit event-loop precondition crash. Callback registration now executes on the socket event loop; real snapshots, UI commands, presence, and complete gameplay subsequently worked. The bot scheduler also retains wake-ups arriving while its previous loop exits. Pixi uses its CSP-compatible non-eval fallback. Test harness fixes preserve independent cookie stores, account for the randomized starting player, and avoid unnecessary browser contexts for API-only checks. Traces retain actions, DOM snapshots and network data without continuously capturing animated canvases; explicit board/winner screenshots remain available.
 
 ## Reproducible checks
 
@@ -26,9 +32,11 @@ With the complete Docker stack serving localhost:8088:
 ```powershell
 $env:BASE_URL='http://localhost:8088'
 $env:INTEGRATION='1'
-npm.cmd run test:e2e
+$env:FULL_MATCH='1'
+npm.cmd run test:e2e -- --workers=1
 Set-Location ..
 node Web/scripts/restart-test.mjs
+docker compose --project-directory Deploy --profile test run --build --rm tests
 ```
 
 The restart test deliberately restarts the local server. Run it against a disposable test stack, never during a real match. CI uses an isolated database and removes that database afterward.
@@ -37,4 +45,4 @@ The restart test deliberately restarts the local server. Run it against a dispos
 
 ## Outstanding acceptance checks
 
-Run the Linux server and database tests, all real-server browser scenarios, a complete network match through victory, network trade/discard reconnect scenarios, and active-game server restart recovery. Inspect the actual board in portrait and landscape. Test Safari/iPhone Home Screen, Android, touch gestures, accessibility, and slow/offline recovery on real devices. Verify both existing native iOS jobs on GitHub Actions. No live Proxmox deployment or Cloudflare tunnel change has been performed.
+Test Safari/iPhone Home Screen, Android, touch gestures, accessibility, and slow/offline recovery on real devices. Perform a manual browser review of trading and development-card flows; automated coverage does not exercise every visual state on every device. Verify the new multiplayer workflow and existing native iOS jobs on GitHub Actions. No live Proxmox deployment or Cloudflare tunnel change has been performed.

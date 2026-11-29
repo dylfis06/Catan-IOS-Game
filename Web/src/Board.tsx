@@ -1,5 +1,7 @@
 import {useEffect,useRef} from 'react';
 import {Application,Assets,Container,Graphics,Sprite,Text,Point} from 'pixi.js';
+// Pixi's interpreter fallback supports our CSP without permitting JavaScript eval.
+import 'pixi.js/unsafe-eval';
 import {assets,colors,sameAction,type Action,type Snapshot} from './protocol';
 
 type Props={snapshot:Snapshot;kind:string;selected?:Action;select:(a:Action)=>void;speed:number;reset:number};
@@ -15,7 +17,7 @@ export function Board(props:Props){
     const unit=53,point=(i:number)=>{const v=current.current.snapshot.game!.board.vertices[i];return {x:v.x*Math.sqrt(3)/2*unit,y:-v.y/2*unit};};
     const center=(i:number)=>{const c=current.current.snapshot.game!.board.hexes[i].coordinate;return {x:(2*c.q+c.r)*Math.sqrt(3)/2*unit,y:-3*c.r/2*unit};};
     const text=(value:string,x:number,y:number,size=16,color='#102d38',parent:Container=base)=>{const t=new Text({text:value,style:{fontFamily:'Georgia',fontSize:size,fontWeight:'bold',fill:color}});t.anchor.set(.5);t.position.set(x,y);parent.addChild(t);return t;};
-    const fit=()=>{world.scale.set(Math.min(app.screen.width/680,app.screen.height/640));world.position.set(app.screen.width/2,app.screen.height/2);};
+    const fit=()=>{const top=68,bottom=24,height=Math.max(80,app.screen.height-top-bottom);world.scale.set(Math.min(Math.max(80,app.screen.width-16)/680,height/640));world.position.set(app.screen.width/2,top+height/2);};
     const draw=()=>{
       if(!ready||dead)return;const {snapshot:s,kind,selected}=current.current,g=s.game;if(!g)return;
       if(reset!==current.current.reset){reset=current.current.reset;fit();}

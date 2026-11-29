@@ -1,4 +1,5 @@
-FROM swift:6.4.2-jammy AS build
+ARG BUILD_IMAGE=swift:6.4.2-jammy
+FROM ${BUILD_IMAGE} AS build
 WORKDIR /workspace
 COPY Package.swift ./
 COPY Sources ./Sources
