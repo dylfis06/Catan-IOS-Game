@@ -7,6 +7,7 @@ describe('non-authoritative presentation',()=>{
   it('distinguishes accept and decline and placement IDs',()=>{expect(sameAction({type:'respond',accept:true},{type:'respond',accept:false})).toBe(false);expect(sameAction({type:'road',index:2},{type:'road',index:3})).toBe(false);});
 });
 
+it('newId uses crypto.randomUUID when available',()=>{expect(newId()).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);});
 it('newId falls back to an RFC 4122 v4 UUID without randomUUID',()=>{
   const original=crypto.randomUUID;
   Object.defineProperty(crypto,'randomUUID',{value:undefined,configurable:true});
