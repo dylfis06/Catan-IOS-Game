@@ -2,7 +2,7 @@
 @media(max-width:390px){.quantity{gap:3px;grid-template-columns:22px 40px minmax(0,1fr) 44px 44px}.modal-body{padding:10px 12px 18px}.modal>header{padding:10px 12px}.build-options{gap:8px}.build-options article{padding:10px}}
 .board:empty::before{content:'Preparing the island…';position:absolute;inset:45% 16px auto;text-align:center;color:var(--muted);font-size:14px}
 .board[data-error]:empty::before{content:attr(data-error);color:#ffba9a}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){:not(.hand>div,.hand em){animation:none!important;transition:none!important}}
 
 /* In-game: the board fills the screen and everything else floats over it. */
 .game-shell{--hud:#0d2731e6;--hud-line:#5d7a72;position:relative;height:100dvh;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#244e58,#102d38 75%)}
@@ -43,8 +43,8 @@
 .hand b{font-variant-numeric:tabular-nums;font-size:17px}.hand span{font-size:10px;color:var(--muted)}
 .hand .gained{animation:chip-glow .55s ease-in-out 4 alternate}
 .hand em{position:absolute;top:-12px;right:-2px;z-index:1;font-size:13px;font-weight:800;font-style:normal;line-height:1;padding:3px 6px;border-radius:999px;background:#102d38;border:1px solid currentColor;text-shadow:0 1px 3px #000;pointer-events:none}
-.hand em.gain{animation:flash .45s ease-in-out 6 alternate}
-@keyframes flash{from{opacity:1;transform:scale(1);box-shadow:0 0 0 #6fe08e00}to{opacity:.35;transform:scale(1.3);box-shadow:0 0 14px #6fe08e}}
+.hand em{animation:flash .45s ease-in-out 6 alternate}
+@keyframes flash{from{opacity:1;transform:scale(1);box-shadow:0 0 0 transparent}to{opacity:.35;transform:scale(1.3);box-shadow:0 0 14px currentColor}}
 @keyframes chip-glow{to{background:#2f6a4c;box-shadow:inset 0 0 0 1px #6fe08e}}
 .actions{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;padding:5px;border:1px solid var(--hud-line);border-radius:16px;background:var(--hud);box-shadow:0 6px 20px #0005;backdrop-filter:blur(6px)}
 .actions button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;padding:6px 2px;font-size:12px;line-height:1.15;border-radius:11px;min-width:0}

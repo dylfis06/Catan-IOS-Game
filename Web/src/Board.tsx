@@ -16,15 +16,15 @@ export function Board(props:Props){
     let glows:Graphics[]=[],pulses:{node:Graphics;chosen:boolean}[]=[];
     // moved: the player panned or zoomed, so only Reset camera or a new board may re-fit the view.
     let moved=false,size={w:0,h:0};
-    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
     const unit=53,point=(i:number)=>{const v=current.current.snapshot.game!.board.vertices[i];return {x:v.x*Math.sqrt(3)/2*unit,y:-v.y/2*unit};};
     const center=(i:number)=>{const c=current.current.snapshot.game!.board.hexes[i].coordinate;return {x:(2*c.q+c.r)*Math.sqrt(3)/2*unit,y:-3*c.r/2*unit};};
     const text=(value:string,x:number,y:number,size=16,color='#102d38',parent:Container=base)=>{const t=new Text({text:value,style:{fontFamily:'Georgia',fontSize:size,fontWeight:'bold',fill:color}});t.anchor.set(.5);t.position.set(x,y);parent.addChild(t);return t;};
-    // Fit the hexes and port labels (not the decorative coast) into the area between the HUD overlays.
+    // Fit the hexes and port labels (not the decorative coast) into the area between the HUD overlays,
+    // centred on the island's middle: the port ring is rotated at random, so its own box is lopsided.
     const bounds=()=>{const g=current.current.snapshot.game!;let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;const add=(x:number,y:number,rx:number,ry:number)=>{x0=Math.min(x0,x-rx);x1=Math.max(x1,x+rx);y0=Math.min(y0,y-ry);y1=Math.max(y1,y+ry);};
       g.board.vertices.forEach((_,i)=>{const p=point(i);add(p.x,p.y,0,0);});
       g.board.ports.forEach(port=>{const e=g.board.edges[port.edge],a=point(e.a),b=point(e.b),x=(a.x+b.x)/2,y=(a.y+b.y)/2,len=Math.hypot(x,y);add(x+x/len*37,y+y/len*37,27,14);});
-      return {x:(x0+x1)/2,y:(y0+y1)/2,w:x1-x0,h:y1-y0};};
+      return {x:0,y:0,w:2*Math.max(-x0,x1),h:2*Math.max(-y0,y1)};};
     const fit=()=>{if(!current.current.snapshot.game)return;const inset=current.current.insets?.()??{top:0,bottom:0},pad=10,b=bounds(),right=Math.min(inset.right??0,app.screen.width*.6),width=Math.max(80,app.screen.width-right-2*pad),top=Math.min(inset.top,app.screen.height*.4),height=Math.max(80,app.screen.height-top-Math.min(inset.bottom,app.screen.height*.45)-2*pad);
       const scale=Math.min(width/b.w,height/b.h,2.2);world.scale.set(scale);world.position.set((app.screen.width-right)/2-b.x*scale,top+pad+height/2-b.y*scale);moved=false;size={w:app.screen.width,h:app.screen.height};};
     // A real viewport change (rotation, window resize) re-fits an untouched view, and otherwise keeps the same spot centered.
@@ -64,7 +64,7 @@ export function Board(props:Props){
     const resize=new ResizeObserver(()=>{if(ready&&!dead){app.resize();resized();}});
     (async()=>{await app.init({resizeTo:host,backgroundAlpha:0,antialias:true,resolution:Math.min(devicePixelRatio,2),autoDensity:true});if(dead){app.destroy(true);return;}await Assets.load([...assets.map(a=>'/art/resource-'+a+'.svg'),...[...assets,'desert'].map(a=>'/art/terrain-'+a+'.svg')]);if(dead){app.destroy(true);return;}host.appendChild(app.canvas);app.stage.addChild(world);ready=true;draw();resize.observe(host);
       app.canvas.addEventListener('pointerdown',down);app.canvas.addEventListener('pointermove',move);app.canvas.addEventListener('pointerup',up);app.canvas.addEventListener('pointercancel',e=>pointers.delete(e.pointerId));app.canvas.addEventListener('wheel',wheel,{passive:false});
-      app.ticker.add(()=>{const now=performance.now(),speed=current.current.speed;for(const {node,chosen}of pulses)node.alpha=chosen?1:reduced?.85:.6+.25*Math.sin(now/1000*Math.PI*2);for(const glow of glows)glow.alpha=speed===3||now-producedAt>playback.glow[speed]?0:reduced?.9:.55+.45*Math.sin(now/180);pieces.alpha=speed===3||reduced?1:Math.min(1,.5+(now-buildAt)/playback.fade[speed]);});
+      app.ticker.add(()=>{const now=performance.now(),speed=current.current.speed;for(const {node,chosen}of pulses)node.alpha=chosen?1:.6+.25*Math.sin(now/1000*Math.PI*2);for(const glow of glows)glow.alpha=speed===3||now-producedAt>playback.glow[speed]?0:.55+.45*Math.sin(now/180);pieces.alpha=speed===3?1:Math.min(1,.5+(now-buildAt)/playback.fade[speed]);});
     })().catch(()=>{host.setAttribute('data-error','Board rendering unavailable. Use Legal locations below.');});
     return()=>{dead=true;resize.disconnect();paint.current=()=>{};if(ready)app.destroy(true,{children:true});};
   },[]);
