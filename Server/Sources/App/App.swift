@@ -21,6 +21,12 @@ struct SafeErrors: AsyncMiddleware {
 
 struct CreateInput: Content { var name: String; var count: Int }
 struct JoinInput: Content { var name: String }
+/// nginx overwrites X-Real-IP with the client address it resolved (see Deploy/nginx.conf.template),
+/// and the server port is published on loopback only, so the header cannot be injected from outside.
+func clientAddress(_ req: Request) -> String {
+    if let real = req.headers.first(name: "X-Real-IP"), !real.isEmpty, real.count <= 64 { return real }
+    return req.remoteAddress?.ipAddress ?? "proxy"
+}
 func cookieName(_ code: String) -> String { "hf_" + code }
 func hash(_ req: Request, code: String) throws -> String {
     guard let token = req.cookies[cookieName(code)]?.string, token.count == 64 else { throw Abort(.unauthorized) }
@@ -68,20 +74,20 @@ func configure(_ app: Application) async throws {
         return try response(["status": "ok", "protocol": "1"])
     }
     app.post("api", "lobbies") { req async throws -> Response in
-        try authorizeOrigin(req); try await hub.limit("create:" + (req.remoteAddress?.ipAddress ?? "proxy"), maximum: 20)
+        try authorizeOrigin(req); try await hub.limit("create:" + clientAddress(req), maximum: 20)
         let input = try req.content.decode(CreateInput.self), token = credential()
         let snapshot = try await hub.create(name: input.name, count: input.count, hash: fingerprint(token))
         let res = try response(snapshot); setCookie(req, res, token: token, code: snapshot.room); return res
     }
     app.post("api", "lobbies", ":code", "join") { req async throws -> Response in
-        try authorizeOrigin(req); try await hub.limit("join:" + (req.remoteAddress?.ipAddress ?? "proxy"), maximum: 30)
+        try authorizeOrigin(req); try await hub.limit("join:" + clientAddress(req), maximum: 30)
         let code = req.parameters.get("code") ?? "", input = try req.content.decode(JoinInput.self), token = credential()
         let snapshot = try await hub.room(code).join(name: input.name, hash: fingerprint(token))
         let res = try response(snapshot); setCookie(req, res, token: token, code: code); await hub.publish(code); return res
     }
     app.get("api", "rooms", ":code") { req async throws -> Response in
         let code = req.parameters.get("code") ?? ""
-        try await hub.limit("read:" + (req.remoteAddress?.ipAddress ?? "proxy"), maximum: 600)
+        try await hub.limit("read:" + clientAddress(req), maximum: 600)
         return try await response(hub.snapshot(code, hash: hash(req, code: code)))
     }
     app.post("api", "rooms", ":code", "commands") { req async throws -> Response in
@@ -93,7 +99,7 @@ func configure(_ app: Application) async throws {
     app.webSocket("ws", maxFrameSize: 16_384, shouldUpgrade: { req in
         req.eventLoop.makeFutureWithTask {
             try authorizeOrigin(req)
-            try await hub.limit("socket:" + (req.remoteAddress?.ipAddress ?? "proxy"), maximum: 120)
+            try await hub.limit("socket:" + clientAddress(req), maximum: 120)
             let code = (try? req.query.get(String.self, at: "room")) ?? ""
             _ = try await hub.snapshot(code, hash: hash(req, code: code))
             return HTTPHeaders()
