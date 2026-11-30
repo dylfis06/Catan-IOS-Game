@@ -1,3 +1,45 @@
+> *Catan is a trademark of Catan GmbH. This is an unofficial fan project and isn't affiliated with or endorsed by them.*
+
+# 🏝️ CATAN PWA
+
+This is my take on the classic board game **Catan**, built to play right on your iPhone or iPad.
+
+Gather resources, build roads and settlements, trade with friends, and race to 10 victory points. No app store needed, since it runs in your browser and can be added to your home screen like a regular app.
+
+## 🙌 About
+This is a personal project I made for fun and to learn. Feedback and ideas are always welcome, so feel free to open an issue!
+
+---
+
+
+## 🎮 How to Play
+
+### 1. Open the game
+Go to **[https://hex.dillypuu.com](https://hex.dillypuu.com)** in any web browser. That's it, there's nothing to download!
+
+### 2. Learn the rules
+New to Catan, or need a refresher? Tap the **[Rules / How to Play]** button on the main menu for a step-by-step guide to playing.
+
+### 3. Add it to your device (optional)
+You can install the game so it opens like a regular app, without the browser bars.
+
+**On iPhone / iPad (Safari):**
+1. Open the game in **Safari**.
+2. Tap the **Share** button (the square with an arrow pointing up).
+   - On newer versions of iOS, you may need to tap the **⋯** button first, then **Share**.
+3. Scroll down and tap **Add to Home Screen**.
+4. If you see an **Open as Web App** switch, make sure it's turned on.
+5. Tap **Add** in the top-right corner.
+6. The game icon will now be on your home screen. Tap it to play!
+
+**On Windows (Chrome or Edge):**
+1. Open the game in **Google Chrome** or **Microsoft Edge**.
+2. Look for the **install icon** (a little computer with a down arrow) on the right side of the address bar and click it.
+   - Don't see it? In **Chrome**, click the **⋮** menu → **Cast, save, and share** → **Install page as app**.
+   - In **Edge**, click the **⋯** menu → **Apps** → **Install this site as an app**.
+3. Click **Install**.
+4. The game will now show up in your **Start menu**. You can also right-click it there to **pin it to your taskbar** or desktop.
+
 # Hexfrontier
 
 A native, offline iOS/iPadOS settlement strategy game, with a platform-independent Swift rules engine. The native app uses SwiftUI and SpriteKit and requires no server or account.
