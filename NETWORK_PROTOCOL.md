@@ -1,6 +1,6 @@
 # Multiplayer protocol version 1
 
-Use one HTTPS origin for browser assets, `/api/`, and `/ws`. Requests that create or mutate state and WebSocket upgrades require an exact matching Origin header. JSON request bodies and WebSocket frames are limited to 16 KiB. Binary socket messages are rejected.
+Use one HTTPS origin for browser assets, `/api/`, and `/ws`. Requests that create or mutate state and WebSocket upgrades require an Origin header that exactly matches one of the configured PUBLIC_ORIGIN values (comma-separated). JSON request bodies and WebSocket frames are limited to 16 KiB. Binary socket messages are rejected.
 
 | Endpoint | Purpose |
 | --- | --- |
