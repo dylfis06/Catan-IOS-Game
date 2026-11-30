@@ -49,7 +49,7 @@ Hexfrontier is the name of the game in the code. One repository holds two ways t
 
 ## Current status (November 30, 2026)
 
-- **Live.** The web game is hosted on a Proxmox LXC container (CT 110) and published through a Cloudflare Tunnel at https://hex.dillypuu.com. It's also reachable on the home network at http://10.0.0.39:8088.
+- **Live.** The web game is hosted on a Proxmox LXC container (CT 110) and published through a Cloudflare Tunnel at https://hex.dillypuu.com.
 - **Recent changes, all merged and deployed:**
   - [#1](https://github.com/whotookdielon/Catan-IOS-Game/pull/1) fixed the "Origin is not allowed" error on the public address and labels bot difficulty as Easy, Medium and Hard.
   - [#3](https://github.com/whotookdielon/Catan-IOS-Game/pull/3) gives bots real names, keeps Confirm reachable when Legal locations is open, and rate-limits each player separately behind the tunnel.
