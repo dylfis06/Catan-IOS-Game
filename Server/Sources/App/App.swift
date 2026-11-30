@@ -32,11 +32,18 @@ func response<T: Encodable>(_ value: T) throws -> Response {
     return res
 }
 func configure(_ app: Application) async throws {
-    guard let database = Environment.get("DATABASE_URL"), let origin = Environment.get("PUBLIC_ORIGIN"),
-          let url = URL(string: origin), let host = url.host, !host.isEmpty,
-          url.user == nil, url.password == nil, url.query == nil, url.fragment == nil, url.path.isEmpty,
-          url.scheme == "https" || (url.scheme == "http" && (host == "localhost" || host == "127.0.0.1" || Environment.get("ALLOW_INSECURE_LAN") == "true")) else {
-        throw Abort(.internalServerError, reason: "Set DATABASE_URL and an HTTPS PUBLIC_ORIGIN (localhost HTTP is supported for development).")
+    // PUBLIC_ORIGIN accepts one origin or a comma-separated list, e.g.
+    // "https://hex.example.com,http://10.0.0.39:8088" to serve a public hostname and a LAN address together.
+    let insecureLAN = Environment.get("ALLOW_INSECURE_LAN") == "true"
+    func validOrigin(_ origin: String) -> Bool {
+        guard let url = URL(string: origin), let host = url.host, !host.isEmpty,
+              url.user == nil, url.password == nil, url.query == nil, url.fragment == nil, url.path.isEmpty else { return false }
+        return url.scheme == "https" || (url.scheme == "http" && (host == "localhost" || host == "127.0.0.1" || insecureLAN))
+    }
+    let origins = Set((Environment.get("PUBLIC_ORIGIN") ?? "").split(separator: ",")
+        .map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty })
+    guard let database = Environment.get("DATABASE_URL"), !origins.isEmpty, origins.allSatisfy(validOrigin) else {
+        throw Abort(.internalServerError, reason: "Set DATABASE_URL and HTTPS PUBLIC_ORIGIN values (localhost HTTP is supported for development).")
     }
     app.http.server.configuration.hostname = "0.0.0.0"
     app.http.server.configuration.port = Int(Environment.get("PORT") ?? "8080") ?? 8080
@@ -47,11 +54,14 @@ func configure(_ app: Application) async throws {
     let repository = Repository(db: app.db), hub = Hub(Repository(db: app.db))
     try await repository.cleanup()
     func authorizeOrigin(_ req: Request) throws {
-        guard req.headers.first(name: .origin) == origin else { throw Abort(.forbidden, reason: "Origin is not allowed.") }
+        guard let origin = req.headers.first(name: .origin), origins.contains(origin) else {
+            throw Abort(.forbidden, reason: "Origin is not allowed.")
+        }
     }
-    func setCookie(_ res: Response, token: String, code: String) {
+    func setCookie(_ req: Request, _ res: Response, token: String, code: String) {
+        let secure = req.headers.first(name: .origin)?.hasPrefix("https://") ?? true
         res.cookies[cookieName(code)] = .init(string: token, expires: Date().addingTimeInterval(30 * 86400),
-            maxAge: 30 * 86400, path: "/", isSecure: origin.hasPrefix("https://"), isHTTPOnly: true, sameSite: .strict)
+            maxAge: 30 * 86400, path: "/", isSecure: secure, isHTTPOnly: true, sameSite: .strict)
     }
     app.get("api", "health") { req async throws -> Response in
         _ = try await RoomRow.query(on: req.db).count()
@@ -61,13 +71,13 @@ func configure(_ app: Application) async throws {
         try authorizeOrigin(req); try await hub.limit("create:" + (req.remoteAddress?.ipAddress ?? "proxy"), maximum: 20)
         let input = try req.content.decode(CreateInput.self), token = credential()
         let snapshot = try await hub.create(name: input.name, count: input.count, hash: fingerprint(token))
-        let res = try response(snapshot); setCookie(res, token: token, code: snapshot.room); return res
+        let res = try response(snapshot); setCookie(req, res, token: token, code: snapshot.room); return res
     }
     app.post("api", "lobbies", ":code", "join") { req async throws -> Response in
         try authorizeOrigin(req); try await hub.limit("join:" + (req.remoteAddress?.ipAddress ?? "proxy"), maximum: 30)
         let code = req.parameters.get("code") ?? "", input = try req.content.decode(JoinInput.self), token = credential()
         let snapshot = try await hub.room(code).join(name: input.name, hash: fingerprint(token))
-        let res = try response(snapshot); setCookie(res, token: token, code: code); await hub.publish(code); return res
+        let res = try response(snapshot); setCookie(req, res, token: token, code: code); await hub.publish(code); return res
     }
     app.get("api", "rooms", ":code") { req async throws -> Response in
         let code = req.parameters.get("code") ?? ""
