@@ -3,6 +3,8 @@ export const names = ['Wood','Brick','Wool','Wheat','Ore'];
 export const assets = ['wood','brick','wool','wheat','ore'];
 export const colors = ['#ed816b','#69b5d3','#e9c56b','#b59bdc'];
 export type Difficulty = 'easy'|'medium'|'hard';
+export const difficulties:Difficulty[] = ['easy','medium','hard'];
+export const label = (d:Difficulty) => d[0].toUpperCase() + d.slice(1);
 export interface Action {type:string;index?:number;resource?:number;otherResource?:number;card?:string;accept?:boolean;give?:number[];take?:number[];tradeID?:number}
 export interface Offer {id:number;proposer:number;responder:number;give:{values:number[]};take:{values:number[]};counters:number}
 export interface Broadcast {id:number;proposer:number;give:{values:number[]};take:{values:number[]};recipients:number[];responses:{player:number;reply:string;offer:Offer}[]}
