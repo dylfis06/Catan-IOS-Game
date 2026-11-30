@@ -42,148 +42,138 @@ You can install the game so it opens like a regular app, without the browser bar
 
 # Hexfrontier
 
-A native, offline iOS/iPadOS settlement strategy game, with a platform-independent Swift rules engine. The native app uses SwiftUI and SpriteKit and requires no server or account.
+Hexfrontier is the name of the game in the code. One repository holds two ways to play it:
 
-An additional React/PixiJS browser client and authoritative Swift/Vapor multiplayer server are under development in `Web/` and `Server/`. Browser games require a connection and persist in PostgreSQL. They reuse the native game's Swift rules and AI. See [WEB_README.md](WEB_README.md) for Windows setup, [TESTING.md](TESTING.md) for actual validation and remaining gates, and [PROXMOX_DEPLOYMENT.md](PROXMOX_DEPLOYMENT.md) for deployment instructions. The existing native app and iOS workflows remain intact.
+- **The web game (PWA).** This is the main version, and it's live at **https://hex.dillypuu.com**. It runs in any modern browser, can be installed to a home screen, and supports solo games against bots and private multiplayer tables. It needs a connection to the server, including for solo games.
+- **The native iOS/iPadOS app.** A SwiftUI and SpriteKit app that plays offline against bots with no server or account. It's built from the same Swift rules engine and AI as the web game.
 
-Local Docker validation completed on 2026-11-28: the Linux release server builds, all 78 Swift tests and 3 web unit tests pass, and real browser tests cover eight multiplayer scenarios, a complete match through victory, and active-game restart recovery. Real Safari/Android devices and GitHub Actions still require verification; no live deployment has been performed.
+## Current status (November 30, 2026)
 
-**Development build, not a verified release candidate.** The Windows Swift core has passed 54 XCTest tests and a fresh 1,000-game simulation batch with no stalls or illegal actions. The user reports that GitHub Actions now successfully builds the unsigned simulator app and passes simulator UI tests. The user has since installed the IPA on a physical iPhone and reports all 12 Phase 1 checks passed, including setup, rendering, AI placement, and save/resume. This gameplay/animation overhaul requires a fresh CI build and device review; earlier iPhone results do not validate this revision. See [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) and [TEST_REPORT.md](TEST_REPORT.md) for validation and remaining work. The checked-in Xcode project opens without reconstruction on a Mac.
+- **Live.** The web game is hosted on a Proxmox LXC container (CT 110) and published through a Cloudflare Tunnel at https://hex.dillypuu.com. It's also reachable on the home network at http://10.0.0.39:8088.
+- **Recent changes, all merged and deployed:**
+  - [#1](https://github.com/whotookdielon/Catan-IOS-Game/pull/1) fixed the "Origin is not allowed" error on the public address and labels bot difficulty as Easy, Medium and Hard.
+  - [#3](https://github.com/whotookdielon/Catan-IOS-Game/pull/3) gives bots real names, keeps Confirm reachable when Legal locations is open, and rate-limits each player separately behind the tunnel.
+  - [#4](https://github.com/whotookdielon/Catan-IOS-Game/pull/4) reworked the in-game screen: the board fills the screen with player cards and a menu floating over it, actions sit in a bottom bar, and playback speed now really paces bot moves.
+  - [#5](https://github.com/whotookdielon/Catan-IOS-Game/pull/5) centers the island on screen and makes the +1 / −1 resource flashes show on PC too.
+- **Testing is local.** All GitHub Actions workflows are turned off, so nothing runs automatically on a push or pull request. Changes are tested on a development machine before they're merged (see [Running it locally](#running-it-locally)).
+- **The native iOS app is behind.** It was last installed and checked on a real iPhone before the gameplay overhaul. Its newer changes haven't been through a fresh device check, and the workflow that builds the unsigned IPA is turned off along with the others.
 
-## Windows development
+## Playing the web game
 
-The engine, geometry, AI, persistence format, XCTest suite, and simulation executable are one Swift Package. SwiftUI, UIKit, and SpriteKit exist only in `Hexfrontier/`, outside package targets.
+From the main menu:
 
-1. Enable Windows **Settings → System → Advanced → For developers → Developer Mode** (the location varies by Windows version).
-2. Install the Windows SDK and MSVC C++ tooling. Swift's official instructions currently use Visual Studio 2022:
+- **Play Solo** starts a 3 or 4 player game against bots. Pick the bot difficulty (Easy, Medium or Hard) and the island (Balanced, or Variable spiral).
+- **Multiplayer** creates a private lobby or joins one with its 6-letter room code. The host can share a `/join/CODE` link, fill empty seats with bots, and start once everyone is Ready. Each player picks a piece color.
+- **Continue Game** puts you back in your last match on this browser. Your seat is kept in a browser cookie, so clearing site data loses it.
+- **How to Play** has a short rules guide, and **Settings** has the playback speed (Slow, Normal, Fast or Instant).
 
-```powershell
-winget install --id Microsoft.VisualStudio.2022.Community --exact --force --custom "--add Microsoft.VisualStudio.Component.Windows11SDK.22000 --add Microsoft.VisualStudio.Component.VC.Tools.x86.x64 --add Microsoft.VisualStudio.Component.VC.Tools.ARM64" --source winget
-winget install --id Swift.Toolchain -e --source winget
-```
+In a game, the board fills the screen. The ☰ menu has Settings, How to Play, the Journal and Exit to main menu. The bottom bar holds Roll Dice, Build, Trade, Cards, Journal and End Turn, with your resources just above it. Trades can go to one opponent or to everyone, and you pick one reply from whoever accepts or counters. Bots are given less common human names, and every bot in a game has its own name. If a human player disconnects, the host can replace them with a bot or abandon the match.
 
-If Visual Studio is already installed, use its Installer to add the C++ workload and Windows SDK instead of installing another edition. Follow the [official Swift Windows instructions](https://www.swift.org/install/windows/winget/) for the supported prerequisite versions. Toolchain installers may need elevation. Restart PowerShell after installation so PATH and SDK settings refresh. If SDK discovery fails, use an x64 Native Tools/Developer PowerShell for Visual Studio.
+**House rule:** the bank never runs out of resources. Everything else follows the base game. See [RULES.md](RULES.md) for the full rules as implemented.
 
-The repository also includes a current-session environment helper:
+## How the code fits together
 
-```powershell
-. .\Scripts\Enter-SwiftEnvironment.ps1
-swift test
-```
+| Location | What it is |
+| --- | --- |
+| `Sources/HexfrontierCore/` | The rules engine: board generation, legal moves, game state, longest road, scoring, bot AI and save format. Plain Swift with no UI code, so it builds on Windows, Linux and macOS. |
+| `Sources/HexfrontierMultiplayer/` | Rooms, seats, lobbies, bot seats and names, and the message protocol shared by the server. |
+| `Sources/HexfrontierSimulation/` | `hexfrontier-sim`, which plays thousands of bot-only games to catch stalls, illegal moves and balance problems. |
+| `Server/` | The Vapor server. It runs every move through the Swift engine, keeps hidden hands private, stores games in PostgreSQL, and pushes updates to browsers over a WebSocket. |
+| `Web/` | The browser client: React, TypeScript and PixiJS, built with Vite. Includes the PWA manifest and a service worker that caches only the app shell. |
+| `Hexfrontier/`, `Hexfrontier.xcodeproj` | The native iOS/iPadOS app (SwiftUI and SpriteKit). |
+| `Deploy/` | Dockerfiles, `docker-compose.yml`, the nginx config template and `.env.example`. |
+| `Tests/`, `Server/Tests/`, `Web/tests/`, `HexfrontierUITests/` | Engine and multiplayer tests, server/database tests, web unit and browser tests, and iOS UI tests. |
 
-It locates Visual Studio via `vswhere`, enters the x64 developer environment, and refreshes Swift's PATH/SDK settings without changing your working directory. If the compiler reports `stdlib.h` missing, install the Windows SDK headers (for example, `winget install --id Microsoft.WindowsSDK.10.0.26100 -e --source winget`) and reopen the shell.
+## Hosting
 
-This workspace was tested with Swift 6.4.2, MSVC 14.51, and Windows SDK 10.0.26100. The Swift installer also installed its Python 3.10 prerequisite. A `.build/debug` or `.build/release` symbolic-link warning did not prevent builds/tests here; enabling Windows Developer Mode generally resolves that convenience-link permission issue.
+The live stack is three Docker containers on CT 110, defined in `Deploy/docker-compose.yml`:
 
-3. In this repository:
+- **web**: nginx serving the built web client on port 8088 and passing `/api/` and `/ws` to the server.
+- **server**: the Vapor game server (port 8080, bound to localhost only).
+- **db**: PostgreSQL 16, with games kept in a named Docker volume.
 
-```powershell
-swift --version
-swift test
-swift run -c release hexfrontier-sim --games 1000 --seed 1 --output simulation-results.json
-swift run -c release hexfrontier-sim --games 300 --seed 10001 --benchmark --output benchmark-results.json
-```
+Cloudflare Tunnel runs on a separate container on the same network (CT 104, 10.0.0.14) and forwards `hex.dillypuu.com` to `http://10.0.0.39:8088`. The compose file's own optional `tunnel` profile isn't used.
 
-`swift test` builds only cross-platform targets. It never attempts to import SpriteKit or compile the iOS application. A modern Swift 6 toolchain is recommended; the package declares Swift tools 5.9 and Swift 5 language compatibility. The same commands work on Linux with a supported Swift toolchain. A clean Docker alternative is `docker run --rm -v "${PWD}:/work" -w /work swift:6.0.3 swift test` with Docker Desktop configured for Linux containers.
+Settings live in `Deploy/.env` (copy it from `Deploy/.env.example`, and never commit it):
 
-The simulator returns a failing process status if any game stalls or attempts an illegal action. Its JSON records every seed, difficulty configuration, winner, true final scores, action count, turn count, time, and failure. Failed games also save `failure-SEED.json`. No draw or action-cap result counts as a win. Use `--max-actions 20000` to set the safety cap.
+- `PUBLIC_ORIGIN` is a comma-separated list of the addresses players use, for example `https://hex.dillypuu.com,http://10.0.0.39:8088`. A browser on any other address gets "Origin is not allowed".
+- `ALLOW_INSECURE_LAN=true` is needed while a plain `http://` LAN address is in that list.
+- `TRUSTED_PROXY` is the address of the tunnel host (`10.0.0.14`). nginx trusts its `X-Forwarded-For` header, so each player gets their own rate limit instead of everyone sharing the tunnel's.
 
-## macOS CI, without signing
-
-Push this repository to GitHub with Actions enabled. `.github/workflows/ci.yml` runs on every push and pull request and can also be run manually:
-
-- Linux: compile and run core XCTest, 1,000 full games, and a separate mixed-difficulty benchmark.
-- macOS 15 ARM64: report the installed Xcode/SDK versions, run core XCTest, build an unsigned simulator app, choose an eligible ARM64 iOS 17+ iPhone destination, and run UI smoke tests.
-- Always upload available logs, `.xcresult` bundles, and simulation diagnostics. Xcode failures remain failing workflow steps; log piping uses `pipefail`.
-
-No signing team, certificate, provisioning profile, or Apple account is required for the simulator build. The workflow uses the runner's selected Xcode instead of guessing an installation path. The selector intersects installed, available iPhone devices/runtimes with ARM64 entries from that Xcode's `-showdestinations` output, excluding ineligible destinations. It fails clearly if there is no compatible ARM64 runtime rather than falling back to x86_64. Review [GitHub's runner inventory](https://github.com/actions/runner-images) when changing runner labels.
-
-The generic unsigned build uses `DerivedData/GenericSimulator`. UI tests use `DerivedData/UITests-arm64` and `-destination "platform=iOS Simulator,id=$SIMULATOR_ID,arch=arm64" ARCHS=arm64 ONLY_ACTIVE_ARCH=YES`. These command-line build settings apply to the app, local Swift package dependency, and test target in the same build graph; no project-wide Intel exclusion is imposed on developers. Separate product directories prevent the generic build's cached objects from being reused for the test destination. Destination/runtime inventories, full error logs, and XCTest results are uploaded even on failure.
-
-The user reports a successful simulator UI test rerun after the architecture fix. To run the CI helper regression tests locally: `python -m unittest discover -s Scripts/tests -p 'test_*.py' -v`.
-
-## Install on iPhone from Windows
-
-See [Windows iPhone installation](WINDOWS_IPHONE_INSTALL.md) for the separate **Unsigned iPhone IPA** Actions workflow, artifact download, and Sideloadly installation with a free Apple Account. No Mac or paid membership is needed locally. The app uses the stable identifier `io.github.whotookdielon.hexfrontier`, configured in `Config/AppIdentity.json`. The prior version was installed and Phase 1 tested on iPhone by the user. New changes still require fresh CI/device validation.
-
-## Open, build, and install on a Mac
-
-1. Install Xcode 16 or newer with an iOS simulator runtime; deployment target is iOS/iPadOS 17.
-2. Open **Hexfrontier.xcodeproj**, not just `Package.swift`.
-3. Select the **Hexfrontier** scheme and an iPhone/iPad simulator, then Run (⌘R).
-4. Run UI tests with ⌘U. Run package rules tests with `swift test` in Terminal.
-5. For a physical iPhone: retain the configured bundle identifier and select your development team in Signing & Capabilities, enable Developer Mode on the device, connect/pair it with Xcode, select it, and Run. Alternatively, use the Windows installation guide above.
-
-Command-line unsigned build:
+To update the live game, back up the database first, then rebuild from the deployment checkout on CT 110:
 
 ```sh
-xcodebuild -project Hexfrontier.xcodeproj -scheme Hexfrontier \
-  -configuration Debug -sdk iphonesimulator \
-  -destination 'generic/platform=iOS Simulator' \
-  CODE_SIGNING_ALLOWED=NO build
+docker compose --project-directory Deploy exec -T db pg_dump -U hexfrontier -d hexfrontier -Fc > /root/hexfrontier-$(date +%Y%m%d%H%M).dump
+git pull
+docker compose --project-directory Deploy up -d --build --wait
 ```
 
-`python Scripts/generate_project.py` deterministically regenerates the project, shared scheme and app icon after adding source files. It is optional for opening the delivered project. No XcodeGen or CocoaPods installation is required.
+Never run `docker compose down -v` there, because `-v` deletes the database volume. [PROXMOX_DEPLOYMENT.md](PROXMOX_DEPLOYMENT.md) covers restores and the full setup.
 
-See [overhaul implementation and acceptance](Docs/OVERHAUL.md) for changed files and remaining device checks.
+## Running it locally
 
-## Gameplay, playback, and resource overhaul
+The quickest way to run the whole game is the same Docker stack. With Docker Desktop (Linux containers) running:
 
-The resource bank is now explicitly unlimited, an intentional house rule documented in [RULES.md](RULES.md). Building costs and personal ownership checks remain unchanged. Version 1 saves migrate to version 2 without changing the app identity or internal resource cases.
+```sh
+cp Deploy/.env.example Deploy/.env   # then set POSTGRES_PASSWORD and PUBLIC_ORIGIN=http://localhost:8088
+docker compose --project-directory Deploy up -d --build --wait
+```
 
-Original simple vector icons show exactly three logs, stacked bricks, a white wool bundle, one golden wheat stalk, and two gray rocks. The hand, trades, costs, cards, ports, resource indicators, and field guide share these assets. Terrain uses six separate cached, hex-clipped illustrations. [Resource preview](Docs/ResourceArtwork.png) shows the actual vectors at 48 and 24 pixels on light and dark backgrounds; [terrain preview](Docs/TerrainArtwork.png) shows the tile artwork. These are asset sheets, not iOS screenshots. See [visual clarity implementation and acceptance checks](Docs/VISUAL_CLARITY.md).
+Then open http://localhost:8088. The first build takes several minutes.
 
-A centralized committed-event queue shows turn/action banners, rolling dice and totals, green number-token pulses (red for a blocked hex), signed hand changes, building/road placement, robber travel, and hidden card backs. Human input and subsequent bot actions wait for the current presentation. **Slow / Normal / Fast / Instant** is a snapping, persisted slider; Fast retains the former 0.45-second Normal action-pause baseline. Instant yields between commands and preserves the journal and required decisions. Strategy and seeded randomness do not depend on playback speed.
+For live-reloading frontend work, set `PUBLIC_ORIGIN=http://localhost:5173`, start only `db` and `server`, and run the Vite dev server:
 
-Bots now trade to finish specific plans, with value/production/threat checks and remembered-offer cooldowns. All trades show one logical offer with per-rival responses; command/proposal identities and revision checks prevent duplicate or stale execution. Trade quantities show red negatives and green positives from your perspective. End Turn confirms inside the same red **Are you sure?** button, with no system confirmation popup.
+```sh
+docker compose --project-directory Deploy up -d --build db server
+cd Web && npm ci && npm run dev
+```
 
-Landscape uses a separate narrow control column, leaving the main surface for SpriteKit. Rotation preserves a manually adjusted camera; Reset camera fits the current safe-area viewport. CI retains the unsigned generic build and ARM64 tests and adds a second iPhone display class, with screenshot attachments for both sizes. The unsigned IPA workflow is unchanged.
+To try multiplayer on one computer, use separate browser profiles or private windows, since tabs in one profile share the same seat.
 
-## Trading and board layout update
+Tests:
 
-The board fills the gameplay surface, with compact player chips above and a hand/action dock below. Landscape places the hand and contextual actions in a side column. Settings, cards, trading, player details, journal, and complex decisions use dismissible sheets; the board keeps its size. Reset camera fits the island between measured overlays. Pan, pinch, tap, and accessible Locations remain available. Player chips scroll horizontally rather than wrapping or compressing names into unreadable text.
+```sh
+swift test                                   # rules engine and multiplayer tests
+docker compose --project-directory Deploy --profile test run --build --rm tests   # server tests against PostgreSQL
+cd Web && npm run build && npm test           # type check, build and web unit tests
+INTEGRATION=1 BASE_URL=http://localhost:8088 npm run test:e2e   # real browser tests against the running stack
+```
 
-Trading defaults to **All**. Every rival responds in seat order, with no resource movement. Review Accepted, Declined, and Countered replies, then choose exactly one trade or close all replies. Final execution revalidates both hands and invalidates all other responses. Individual trades and two-step individual counter-negotiation remain supported. Unaffordable acceptance is grey/disabled and lists missing resources; the engine independently rejects it. Pending proposals and responses survive save/resume, including older saves without a broadcast field.
+Add `FULL_MATCH=1` to the browser tests to also play a full match to victory. To stress-test the bots:
 
-See [Phase 2 validation](PHASE_2_VALIDATION.md) for device checks and the CI screenshot locations.
+```sh
+swift run -c release hexfrontier-sim --games 1000 --seed 1 --output simulation-results.json
+```
 
-## Controls
+The simulator fails if any game stalls or makes an illegal move. [WEB_README.md](WEB_README.md) has Windows-specific steps, and [TESTING.md](TESTING.md) lists what the tests cover.
 
-- Configure three or four players, individual rival difficulties, board mode, and an optional numeric seed.
-- Placement highlights every engine-legal location with a gentle pulse; the selected location stays opaque while the others pulse. Tap, then Confirm. Cancel exits the placement tool without spending resources; mandatory setup/free-road decisions offer Choose placement to resume. Locations provides a textual alternative with adjacent terrain descriptions. Reduce Motion keeps highlights steady.
-- Roll dice, build, trade, use development cards, and end your turn from the command panel. Unaffordable or unavailable build choices are disabled.
-- Pinch to zoom, drag to pan, double-tap or press the target icon to reset the board.
-- Required discards, robber victims, development resources, and trade responses appear in the command panel.
-- Pause returns to the menu. Every accepted command is validated and atomically saved before it becomes visible. Continue resumes required decisions and bot turns.
-- The journal reveals public production and offers, but conceals drawn development cards and stolen resource identity. Opponent hands show counts only.
+## The native iOS app
 
-## Architecture
+- **On a Mac:** install Xcode 16 or newer, open `Hexfrontier.xcodeproj` (not `Package.swift`), pick the **Hexfrontier** scheme and an iPhone or iPad simulator, and run. It targets iOS/iPadOS 17. For a physical device, choose your team under Signing & Capabilities and keep the bundle identifier `io.github.whotookdielon.hexfrontier`.
+- **From Windows:** [WINDOWS_IPHONE_INSTALL.md](WINDOWS_IPHONE_INSTALL.md) explains building an unsigned IPA and sideloading it with Sideloadly and a free Apple Account. That build runs on GitHub Actions, so the **Unsigned iPhone IPA** workflow has to be turned back on first.
+- **Rules engine on Windows:** the Swift package builds and tests without Xcode. Install the Swift toolchain and Visual Studio's C++ tools and Windows SDK, then run `. .\Scripts\Enter-SwiftEnvironment.ps1` followed by `swift test`.
 
-| Location | Responsibility |
+`python Scripts/generate_project.py` regenerates the Xcode project after adding source files.
+
+## Known limits
+
+- The web game needs the server. There's no offline play in the browser, even for solo games.
+- There are no accounts. Your seat in a game is tied to a browser cookie and can't be recovered if it's cleared.
+- Hard bots use heuristic planning, not a fully tuned search. In the last 300-game benchmark, Hard won 190, Medium 102 and Easy 8.
+- Artwork is original and procedural, not final illustration. There's no background music or guided tutorial yet.
+- The web game hasn't had a formal test pass on real iPhone and Android devices.
+
+## More documentation
+
+| Document | Covers |
 | --- | --- |
-| `Sources/HexfrontierCore/Models.swift` | Resources, cards, actions, phases, events, seeded random stream |
-| `Board.swift` | Axial hexes, integer corner lattice, adjacency, ports, token generation |
-| `GameState.swift` | Queries, legal action enumeration, invariants, scoring |
-| `GameEngine.swift` | Transactional command validation, state transitions, public events |
-| `LongestRoadCalculator.swift` | Edge-visited longest-trail search |
-| `AI.swift` | Redacted observations, difficulty policies, trading and bounded route/economic evaluation |
-| `Persistence.swift` | Versioned Codable format and atomic storage |
-| `Sources/HexfrontierSimulation` | Headless games and benchmark diagnostics |
-| `Hexfrontier/` | Native SwiftUI app, SpriteKit board, app coordinator, preferences/statistics |
-| `Tests/`, `HexfrontierUITests/` | Core XCTest and simulator smoke tests |
+| [RULES.md](RULES.md) | Game rules as implemented, including the unlimited bank |
+| [WEB_README.md](WEB_README.md) | Web client setup on Windows |
+| [PROXMOX_DEPLOYMENT.md](PROXMOX_DEPLOYMENT.md) | Hosting, backups and restores |
+| [MULTIPLAYER_ARCHITECTURE.md](MULTIPLAYER_ARCHITECTURE.md), [NETWORK_PROTOCOL.md](NETWORK_PROTOCOL.md) | How the server, rooms and messages work |
+| [SECURITY.md](SECURITY.md) | Origins, cookies, rate limits and proxy trust |
+| [AI_DESIGN.md](AI_DESIGN.md) | How the bots decide what to do |
+| [TESTING.md](TESTING.md), [TEST_REPORT.md](TEST_REPORT.md) | Test coverage and recorded results |
+| [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) | Feature checklist for the native app |
 
-## Current limits
-
-The app has not yet been accepted as production-ready. Device performance, UI layout, simulator behavior, and exhaustive rules coverage still require validation. Procedural artwork is original but is not final commissioned illustration. Player color selection, synthesized sound cues, and initial event animations are implemented; background music, a guided interactive tutorial, polished resource/card travel animations and exhaustive accessibility/UI coverage remain unfinished. Hard AI is bounded heuristic route/economic planning, not a fully tuned probabilistic opponent-model/Monte Carlo system. The latest 300-game benchmark recorded Hard 190, Medium 102, and Easy 8 wins; these results do not establish optimal play across every setup. See the status document for details.
-
-Rule references: [official rules](https://www.catan.com/understand-catan/game-rules), [base-game FAQ](https://www.catan.com/faq/basegame). Hexfrontier is an independent implementation and uses no official branding, artwork, or copied rulebook prose.
-
-### Menu usability
-
-New expedition's **Done** creates the configured game; the top-left **X** cancels without replacing the save. Invalid numeric seeds disable Done. Existing replacement confirmation remains. Trade quantity controls align at the right edge of every row. Incoming offers open expanded with persistent action buttons; Done dismisses presentation without executing a trade or ending a turn. Pending decisions remain accessible through Review trade and survive save/resume. See [menu behavior and device checks](Docs/MENU_USABILITY.md).
-
-### Counteroffers and card explanations
-
-Trade equivalence compares the exact give/take bundles for both participant identities, including reversed proposer/responder perspectives. Identical counter terms become a normal, validated acceptance; unaffordable originals cannot execute. For All proposals, acceptance records a response and still waits for one selection. Distinct counteroffers remain available, with recent-term memory and the existing negotiation limit preventing repetition. Existing command/revision guards still prevent replayed exchanges.
-
-Every held development card now displays its effect immediately below its title, with wrapping text and the existing Play button. Restricted cards explain whether they were purchased this turn, another card has already been played, or the current phase prevents play. Descriptions do not expose opponents' cards or change timing, effects, or the unlimited bank.
+Rule references: [official rules](https://www.catan.com/understand-catan/game-rules), [base-game FAQ](https://www.catan.com/faq/basegame). Hexfrontier is an independent implementation and uses no official branding, artwork or rulebook text.
