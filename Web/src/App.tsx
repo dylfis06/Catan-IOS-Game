@@ -123,7 +123,7 @@ export default function App(){
           {legal({type:'finishRoads'})&&<button disabled={!canAct} onClick={()=>act({type:'finishRoads'})}>Finish roads</button>}
         </div>}
       </>}
-      <div className="hand" aria-label="Your resources">{hand.map((n,r)=><div key={r} className={delta[r]>0&&speed!==3?'gained':undefined}><Icon r={r}/><b>{n}</b><span>{names[r]}</span>{delta[r]!==0&&speed!==3&&<em key={deltaAt.current[r]} className={delta[r]>0?'gain':'loss'}>{delta[r]>0?'+':''}{delta[r]}</em>}</div>)}</div>
+      <div className="hand" aria-label="Your resources">{hand.map((n,r)=><div key={r} className={delta[r]&&speed!==3?(delta[r]>0?'gained':'lost'):undefined}><Icon r={r}/><b>{n}</b><span>{names[r]}</span>{delta[r]!==0&&speed!==3&&<em key={deltaAt.current[r]} className={delta[r]>0?'gain':'loss'}>{delta[r]>0?'+':''}{delta[r]}</em>}</div>)}</div>
       {g.winner!==undefined?<button className="primary results" onClick={()=>setPanel('winner')}>Match results</button>:<div className="actions">
         <button className={rollReady?'go':undefined} disabled={!rollReady} onClick={()=>act({type:'roll'})}><Glyph name="roll"/><span>Roll Dice</span></button>
         <button disabled={!actionsPhase} onClick={()=>setPanel('build')}><Glyph name="build"/><span>Build</span></button>
