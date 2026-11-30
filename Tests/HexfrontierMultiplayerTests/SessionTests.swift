@@ -90,6 +90,31 @@ final class SessionTests: XCTestCase {
         _ = try await room.command(ClientMessage(room: doc.code, sequence: try await room.snapshot(hash: "host").sequence, operation: "start"), hash: "host")
         return (room, db)
     }
+    func testBotNamesAreUniqueAndAvoidHumanNames() async throws {
+        // The host takes a name from the bot pool; three bots must still all differ from it and each other.
+        let doc = try RoomDocument(code: "ABC234", name: "Hollis", hash: "host", count: 4)
+        let room = try RoomSession(doc) { _, _ in }
+        for seat in 1...3 {
+            var cmd = ClientMessage(room: doc.code, sequence: try await room.snapshot(hash: "host").sequence, operation: "bot")
+            cmd.seat = seat; cmd.difficulty = .medium; _ = try await room.command(cmd, hash: "host")
+        }
+        let names = try await room.snapshot(hash: "host").seats.map(\.name)
+        XCTAssertEqual(Set(names.map { $0.lowercased() }).count, 4, "\(names)")
+        for name in names.dropFirst() { XCTAssertTrue(RoomDocument.botNames.contains(name), name) }
+        // Changing a bot's difficulty keeps its name.
+        var change = ClientMessage(room: doc.code, sequence: try await room.snapshot(hash: "host").sequence, operation: "bot")
+        change.seat = 2; change.difficulty = .hard; _ = try await room.command(change, hash: "host")
+        let renamed = try await room.snapshot(hash: "host").seats[2].name
+        XCTAssertEqual(renamed, names[2])
+        // A bot whose name collides with a human is renamed; the human keeps theirs.
+        var document = doc
+        document.seats[1].difficulty = .easy; document.seats[1].name = "Xanthe"
+        document.seats[2].name = "xanthe"; document.seats[2].credentialHash = "human"
+        document.assignBotNames()
+        XCTAssertEqual(document.seats[2].name, "xanthe")
+        XCTAssertNotEqual(document.seats[1].name.lowercased(), "xanthe")
+        XCTAssertNotEqual(document.seats[1].name.lowercased(), "hollis")
+    }
     func testSeatAndInputSecurity() async throws {
         XCTAssertThrowsError(try RoomDocument(code: "ABC234", name: "Host", hash: "x", count: 2))
         XCTAssertThrowsError(try RoomDocument.displayName("<script>"))

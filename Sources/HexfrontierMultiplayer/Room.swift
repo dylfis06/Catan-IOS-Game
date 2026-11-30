@@ -31,6 +31,24 @@ public struct RoomDocument: Codable, Sendable {
         seats[0].name = try Self.displayName(name); seats[0].credentialHash = hash
         seats[0].expires = now.addingTimeInterval(30 * 86400); expires = now.addingTimeInterval(30 * 86400)
     }
+    /// Less common given names for bot seats. Bots never share a name with each other or with a human seat.
+    public static let botNames = ["Ansel", "Beatrix", "Cosima", "Desmond", "Elowen", "Fenwick", "Ottoline", "Hollis",
+        "Isolde", "Jessamy", "Leopold", "Marisol", "Niamh", "Oberon", "Perpetua", "Quentin", "Rosalind", "Thaddeus",
+        "Ulrica", "Valentin", "Wilhelmina", "Xanthe", "Ysolde", "Zebulon", "Aurelio", "Clementine", "Evander",
+        "Ignatius", "Linnea", "Marigold", "Peregrine", "Saoirse", "Tamsin", "Wendeline", "Bertram", "Odessa"]
+    /// Gives every bot seat a unique name: keeps a bot's current name when it is still unique, otherwise picks a
+    /// random unused one. Comparison ignores case so "Hollis" and "hollis" count as the same name.
+    mutating func assignBotNames<R: RandomNumberGenerator>(using rng: inout R) {
+        var taken = Set(seats.filter { $0.difficulty == nil && !$0.name.isEmpty }.map { $0.name.lowercased() })
+        for i in seats.indices where seats[i].difficulty != nil {
+            let current = seats[i].name.lowercased()
+            if Self.botNames.contains(seats[i].name), !taken.contains(current) { taken.insert(current); continue }
+            let available = Self.botNames.filter { !taken.contains($0.lowercased()) }
+            let pick = available.randomElement(using: &rng) ?? "Bot \(i + 1)"
+            seats[i].name = pick; taken.insert(pick.lowercased())
+        }
+    }
+    mutating func assignBotNames() { var rng = SystemRandomNumberGenerator(); assignBotNames(using: &rng) }
     public static func displayName(_ name: String) throws -> String {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard (1...24).contains(trimmed.count), trimmed.unicodeScalars.allSatisfy({ CharacterSet.alphanumerics.union(CharacterSet(charactersIn: " _-'")).contains($0) }) else {
@@ -96,6 +114,7 @@ public actor RoomSession {
         var next = document
         next.seats[seat].name = try RoomDocument.displayName(name); next.seats[seat].credentialHash = hash
         next.seats[seat].expires = Date().addingTimeInterval(30 * 86400)
+        next.assignBotNames()
         try await save(next)
         return try snapshot(hash: hash)
     }
@@ -123,7 +142,8 @@ public actor RoomSession {
             try host(); try lobby()
             guard let seat = message.seat, next.seats.indices.contains(seat), next.seats[seat].credentialHash == nil else { throw NetworkError("input", "Choose an empty or bot seat.") }
             next.seats[seat].difficulty = message.difficulty
-            next.seats[seat].name = message.difficulty.map { "\($0.rawValue.capitalized) bot" } ?? ""
+            if message.difficulty == nil { next.seats[seat].name = "" }
+            next.assignBotNames()
             next.seats[seat].ready = message.difficulty != nil
         case "settings": try host(); try lobby(); next.mode = message.mode ?? .balanced; for i in next.seats.indices where next.seats[i].difficulty == nil { next.seats[i].ready = false }
         case "start":
