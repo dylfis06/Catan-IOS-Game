@@ -14,4 +14,8 @@ export interface Command {version:1;room:string;id:string;sequence:number;operat
 export const equation = (owned:number, amount:number, incoming=false) => amount ? `${owned} ${incoming?'+':'−'} ${amount} = ${owned+(incoming?amount:-amount)}` : String(owned);
 export function sameAction(a:Action,b:Action) {return a.type===b.type&&a.index===b.index&&a.resource===b.resource&&a.otherResource===b.otherResource&&a.card===b.card&&a.accept===b.accept;}
 export const zero = () => [0,0,0,0,0];
+/** Playback presentation timings in ms, indexed by speed: Slow, Normal, Fast, Instant.
+ *  step: minimum gap between showing consecutive opponent or bot moves; maxLag: skip ahead once the view is this far behind. */
+export const speeds = ['Slow','Normal','Fast','Instant'];
+export const playback = {step:[1800,1100,600,0], delta:[7000,4500,2500,0], glow:[6000,4000,2200,0], fade:[900,600,300,1], maxLag:20000};
 export function validExchange(hand:number[],give:number[],take:number[]) {return give.some(x=>x>0)&&take.some(x=>x>0)&&give.every((x,i)=>Number.isSafeInteger(x)&&x>=0&&x<=hand[i]&&(!x||!take[i]))&&take.every(x=>Number.isSafeInteger(x)&&x>=0&&x<=1000000);}
